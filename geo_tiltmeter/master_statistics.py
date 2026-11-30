@@ -332,7 +332,7 @@ if __name__ == '__main__':
 
     # =========================================================
     # STA over LTA plot
-    stalta_data = sta_lta(filtered_data, k.datapersecond, 60, 300)
+    stalta_data = sta_lta(filtered_data, k.datapersecond, 2, 60)
     stapsx = []
     for item in posix_data:
         px = tim = datetime.fromtimestamp(item, tz=timezone.utc)
@@ -353,8 +353,8 @@ if __name__ == '__main__':
     # plot_scatter(temp, data_rms, filename='diag_tmp_prs', title='x: Temp, y: RMS')
     # plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
     # plot_scatter(temp, data_kurtosis, filename='diag_tmp_krt', title='x: Temp, y: Kurtosis')
-    plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
-    plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
+    # plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
+    # plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
     # plot_scatter(press, data_kurtosis, filename='diag_prs_krt', title='x: Pressure, y: Kurtosis')
 
     # =========================================================
