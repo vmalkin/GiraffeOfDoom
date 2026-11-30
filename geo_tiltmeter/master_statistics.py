@@ -203,7 +203,7 @@ if __name__ == '__main__':
     aggregate_halfwindow = 30 * k.datapersecond
     # # in 5 minutes steps
     # aggregate_step = aggregate_halfwindow
-    aggregate_step = 2 * aggregate_halfwindow
+    aggregate_step = 1 * aggregate_halfwindow
 
     aggregate_array = []
     for i in range(aggregate_halfwindow, len(filtered_data) - aggregate_halfwindow, aggregate_step):
@@ -332,7 +332,7 @@ if __name__ == '__main__':
 
     # =========================================================
     # STA over LTA plot
-    stalta_data = sta_lta(filtered_data, k.datapersecond, 2, 30)
+    stalta_data = sta_lta(filtered_data, k.datapersecond, 60, 300)
     stapsx = []
     for item in posix_data:
         px = tim = datetime.fromtimestamp(item, tz=timezone.utc)

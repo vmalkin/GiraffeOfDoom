@@ -13,22 +13,17 @@ import class_aggregator
 
 def plot_autocorrelation(autocdata, tickinterval, plottitle, legend, savefile):
     plt.style.use('bmh')
-    # fig, ax = plt.subplots(layout="constrained", figsize=(19, 6), dpi=140)
     plotrows = len(autocdata)
     fsize = (19, plotrows * 6)
-    fig, ax = plt.subplots(plotrows, figsize=fsize, dpi=140, sharex=False)
+    fig, ax = plt.subplots(nrows=plotrows, ncols=1, figsize=fsize, dpi=140, sharex=False)
 
     plotcolours = ['#00202e', '#2c4875', '#8a508f', '#bc5090', '#ff6361', '#ff8531', '#ffa600', '#80d353', '#609f3f', '#406a2a']
-    stdv = np.std(autocdata[0])
-    mn = np.mean(autocdata[0])
-    margin = stdv + (mn * 32)
     for i in range(0, len(autocdata)):
+        print(f'I is {i}')
         ax[i].plot(autocdata[i], c=plotcolours[i], linewidth=1)
-        # ax.set_ylim(0, 0 + margin)
-        # ax.set_xlim(0, 11520)
         ax[i].xaxis.set_major_locator(plt.MultipleLocator(tickinterval))
-        # ax.set_xlim([0, int(len(autocdata[0] / 2))])
-    plt.legend(legend, loc='upper center')
+        # plt.legend(legend[i], loc='upper center')
+
     plt.setp(ax[0].get_xticklabels(), rotation=90)  # safer than plt.xticks
     plot_title = plottitle + " - " + standard_stuff.posix2utc(time.time(), '%Y-%m-%d %H:%M')
     fig.suptitle(plot_title)
@@ -84,19 +79,12 @@ if __name__ == "__main__":
     halfwindow = 30 * k.datapersecond
     step = halfwindow * 2
     spectrumdata = class_aggregator.basic_aggregated_list(sanitised_list,halfwindow, step)
-    # utctimes = []
+
     data = []
-    # temperature = []
-    # pressure = []
     for item in spectrumdata:
         dd = item.get_data_avg(item.data_seismo)
-        # tt = item.get_data_avg(item.data_temperature)
-        # pp = item.get_data_avg(item.data_pressure)
-        # to = item.return_utc_timeobject(item.get_avg_posix())
         data.append(dd)
-        # temperature.append(tt)
-        # pressure.append(pp)
-        # utctimes.append(to)
+    data = np.array(data)
 
     # Compute autocorrelation
     # https://www.scicoding.com/4-ways-of-calculating-autocorrelation-in-python/
@@ -130,11 +118,11 @@ if __name__ == "__main__":
                          legend=windows,
                          savefile=savefile)
 
-    savefile = savefolder = k.dir_saves['images'] + os.sep + "autocorrelation.png"
-    plot_autocorrelation(autocdata=autocorr,
-                         tickinterval=60*24,
-                         plottitle='Autocorrelation',
-                         legend=["Series"],
-                         savefile=savefile)
+    # savefile = savefolder = k.dir_saves['images'] + os.sep + "autocorrelation.png"
+    # plot_autocorrelation(autocdata=d,
+    #                      tickinterval=60*24,
+    #                      plottitle='Autocorrelation',
+    #                      legend=["Series"],
+    #                      savefile=savefile)
 
     print(f"*** Autocorrelation completed.")
