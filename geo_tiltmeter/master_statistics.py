@@ -134,27 +134,11 @@ if __name__ == '__main__':
     chop = 86400 * k.datapersecond
     data_1_day = data_7_day[-chop:]
 
-    # parse out separate data lists. Use numpy.
-    data_7_day = np.array(data_7_day, dtype=float)
-    data_1_day = np.array(data_1_day, dtype=float)
+    # Use the helper function in the aggregator class to bin the data.
 
-    posix_7_day = data_7_day[:, 0]
-    seis_7_day = data_7_day[:, 1]
-    temp_7_day = data_7_day[:, 2]
-    pressure_7_day = data_7_day[:, 3]
-
-    posix_1_day = data_1_day[:, 0]
-    seis_1_day = data_1_day[:, 1]
-    temp_1_day = data_1_day[:, 2]
-    pressure_1_day = data_1_day[:, 3]
-
-    # # detrend the seismic data
-    seis_7_detrend = detrend(seis_7_day, type='linear')
-    seis_1_detrend = detrend(seis_1_day, type='linear')
-
-    # # =========================================================
-    # # CREATE aggregated data
-    # # Our stats are based on what is happening along a window
+    # =========================================================
+    # CREATE binned data
+    # Our stats are based on what is happening along a window
     # # [utc_object_time, seismic_data, temperature_data, pressure_data]
     # print(f'*** BEGIN Plotter ***\n')
     # start = time.time()

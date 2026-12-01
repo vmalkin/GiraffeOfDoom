@@ -70,7 +70,7 @@ class Aggregator:
 
 
 # a wee helper function to use the above class to decimate data and return it
-def basic_aggregated_list(data, halfwindow, step):
+def basic_aggregated_list(data, halfwindowseconds, stepseconds):
     print(f'... split out data.')
     data = np.array(data, dtype=float)
     posix_data = data[:, 0]
@@ -79,17 +79,29 @@ def basic_aggregated_list(data, halfwindow, step):
     pressure_data = data[:, 3]
     # # detrend the seismic data
     # seis_data = detrend(seis_data, type='linear')
-    aggregated_array = []
+    halfwindow = halfwindowseconds * k.datapersecond
+    step = stepseconds * k.datapersecond
+
     print(f'... create aggregated array.')
-    for i in range(halfwindow, len(data) - halfwindow, step):
-        if i % 50000 == 0:
-            print(f'... {i} / {len(data)}')
-        date_start = posix_data[i - halfwindow]
-        date_end = posix_data[i + halfwindow]
-        d = Aggregator(date_start, date_end)
-        d.data_seismo = seis_data[i - halfwindow: i + halfwindow + 1]
-        d.data_pressure = pressure_data[i - halfwindow: i + halfwindow + 1]
-        d.data_temperature = temp_data[i - halfwindow: i + halfwindow + 1]
-        aggregated_array.append(d)
-    print(f'... Aggregation finished.')
+    print(f'Pass One - Create bins, bin width is {2 * halfwindowseconds} seconds at intervals of {stepseconds} seconds.')
+    startdate = posix_data[0]
+    enddate = posix_data[-1]
+    binarray = []
+    for i in range(startdate, enddate + 1, step):
+        binstart = i
+        binend = i + (2 * halfwindow)
+        d = Aggregator(binstart, binend)
+        binarray.append(d)
+
+    print(f'Pass Two - Add data to correct bin.')
+        for binobject in binarray:
+            for dates in posix_data:
+                if dates >= binobject.date_start:
+                    if dates < binobject.date_stop:
+                        binobject.data_seismo.append(seis_data[i])
+                        binobject.temp_data.append(temp_data[i])
+                        binobject.pressure_data.append(pressure_data[i])
+
+
+    print(f'Bin Array Finished.')
     return aggregated_array
