@@ -68,34 +68,11 @@ class Aggregator:
         skewness = skew(dataset, bias=False)
         return skewness
 
-    def get_kurtosis(self, dataset):
-        # 0: Equivalent kurtosis to a Gaussian distribution
-        # Positive: Heavier tails than a Gaussian distribution
-        # Negative: Lighter tails than a Gaussian distribution
-        kt = kurtosis(dataset, fisher=True, bias=False)
-        return kt
-
-    # def get_spectral_entropy(self, dataset):
-    #     # 2. Compute PSD with high frequency resolution
-    #     nperseg = 512*1
-    #     frequencies, psd = welch(dataset, fs=k.datapersecond, nperseg=nperseg)
-    #
-    #     # 3. Create probability distribution
-    #     psd_norm = psd / np.sum(psd)
-    #
-    #     # 4. Filter zeros and compute Shannon Entropy
-    #     psd_norm = psd_norm[psd_norm > 0]
-    #     shannon_entropy = -np.sum(psd_norm * np.log2(psd_norm))
-    #
-    #     # 5. Normalize
-    #     max_entropy = np.log2(len(psd_norm))
-    #     return shannon_entropy / max_entropy
-
 
 # a wee helper function to use the above class to decimate data and return it
 def basic_aggregated_list(data, halfwindow, step):
     print(f'... split out data.')
-    data = np.array(data)
+    data = np.array(data, dtype=float)
     posix_data = data[:, 0]
     seis_data = data[:, 1]
     temp_data = data[:, 2]
