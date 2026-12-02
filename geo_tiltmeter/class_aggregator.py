@@ -80,6 +80,7 @@ def basic_aggregated_list(data, halfwindowseconds, stepseconds):
     # # detrend the seismic data
     seis_data = detrend(seis_data, type='linear')
 
+    # Create an array of bins based on posix dates.
     print(f'... create aggregated array.')
     print(f'Pass One - Create bins, bin width is {2 * halfwindowseconds} seconds at intervals of {stepseconds} seconds.')
     startdate = int(posix_data[0]) - 1
@@ -100,8 +101,8 @@ def basic_aggregated_list(data, halfwindowseconds, stepseconds):
         binarray[bin_number].data_seismo.append(seis_data[i])
         binarray[bin_number].data_temperature.append(temp_data[i])
         binarray[bin_number].data_pressure.append(pressure_data[i])
-        if i % 100000 == 0:
-            print(f'Pass Two - {i} / {len(posix_data)}')
+        # if i % 100000 == 0:
+        #     print(f'Pass Two - {i} / {len(posix_data)}')
 
     print(f'Bin Array Finished.')
     return binarray
