@@ -130,117 +130,102 @@ if __name__ == '__main__':
         else:
             data_7_day.append(item)
 
+
+    # =========================================================
+    # Bin the data.
     # Divide the list into seven day data and one day data
     chop = 86400 * k.datapersecond
     data_1_day = data_7_day[-chop:]
+    window = 60 * 5 # seconds
+    steps = window * 2
 
-    binned_data = class_aggregator.basic_aggregated_list(
+    binned_7_data = class_aggregator.basic_aggregated_list(
         data=data_7_day,
-        halfwindowseconds=60*5,
-        stepseconds=60*10
+        halfwindowseconds=window,
+        stepseconds=steps
     )
-    for item in binned_data:
-        print(item.data_seismo)
+
+    binned_1_data = class_aggregator.basic_aggregated_list(
+        data=data_1_day,
+        halfwindowseconds=window,
+        stepseconds=steps
+    )
+
+    utcobjects = []
+    for item in binned_7_data:
+        utc = item.get_avg_posix()
+        utcobj = item.return_utc_timeobject(utc)
+        utcobjects.append(utcobj)
+
+    data_mean = []
+    for item in binned_7_data:
+        dmn = item.get_data_avg(item.data_seismo)
+        data_mean.append(dmn)
+
+    data_rms = []
+    for item in binned_7_data:
+        dmn = item.get_rms(item.data_seismo)
+        data_rms.append(dmn)
+
+    data_3cm = []
+    for item in binned_7_data:
+        cm3 = item.third_central_moment(item.data_seismo)
+        data_3cm.append(cm3)
+
+    data_skew_parsons = []
+    for item in binned_7_data:
+        skp = item.get_skew_parsons(item.data_seismo)
+        data_skew_parsons.append(skp)
+
+    data_skew_3rdCM = []
+    for item in binned_7_data:
+        sk3cm = item.get_skew_3rdCM(item.data_seismo)
+        data_skew_3rdCM.append(sk3cm)
+
+    data_stdev = []
+    for item in binned_7_data:
+        d = item.get_stddev(item.data_seismo)
+        data_stdev.append(d)
+
+    temp = []
+    for item in binned_7_data:
+        d = item.get_data_avg(item.data_temperature)
+        temp.append(d)
+
+    press = []
+    for item in binned_7_data:
+        d = item.get_data_avg(item.data_pressure)
+        press.append(d)
+
+    spectrumdata = [
+        utcobjects,
+        data_mean,
+        temp,
+        press,
+        data_3cm,
+        data_skew_3rdCM,
+        data_skew_parsons,
+        data_rms,
+        data_stdev
+    ]
+
+    plotlabels = [
+        '',
+        'Mean of tilt data.',
+        'Room temperature.',
+        'Room pressure.',
+        'Third Central Moment.',
+        'Skew of 3rd Central Moment.',
+        'Pearsons second coefficient of skewness.',
+        'RMS - Changes in waveform strength.',
+        'Standard Deviation - Changes in amplitude variability, so may track with StdDev.'
+    ]
+
     # =========================================================
-    # CREATE binned data
-    # Our stats are based on what is happening along a window
-    # # [utc_object_time, seismic_data, temperature_data, pressure_data]
-    # print(f'*** BEGIN Plotter ***\n')
-    # start = time.time()
-    #
-    # # window of 10 minutes
-    # aggregate_halfwindow = (60 * k.datapersecond) * 5
-    # # Sequential steps. Overlap of one half bin
-    # aggregate_step = aggregate_halfwindow
-    #
-    # aggregate_array = []
-    # for i in range(aggregate_halfwindow, len(seis_data) - aggregate_halfwindow, aggregate_step):
-    #     date_start = posix_data[i - aggregate_halfwindow]
-    #     date_end = posix_data[i + aggregate_halfwindow]
-    #     d = class_aggregator.Aggregator(date_start, date_end)
-    #     d.data_seismo = seis_data[i - aggregate_halfwindow: i + aggregate_halfwindow + 1]
-    #     d.data_pressure = pressure_data[i - aggregate_halfwindow: i + aggregate_halfwindow + 1]
-    #     d.data_temperature = temp_data[i - aggregate_halfwindow: i + aggregate_halfwindow + 1]
-    #     aggregate_array.append(d)
-    #
-    # # We now have an array of data objects with our total data windowed at set intervals.
-    # # Let's extract plottable data
-    #
-    # utcobjects = []
-    # for item in aggregate_array:
-    #     utc = item.get_avg_posix()
-    #     utcobj = item.return_utc_timeobject(utc)
-    #     utcobjects.append(utcobj)
-    #
-    # data_mean = []
-    # for item in aggregate_array:
-    #     dmn = item.get_data_avg(item.data_seismo)
-    #     data_mean.append(dmn)
-    #
-    # data_rms = []
-    # for item in aggregate_array:
-    #     dmn = item.get_rms(item.data_seismo)
-    #     data_rms.append(dmn)
-    #
-    # data_3cm = []
-    # for item in aggregate_array:
-    #     cm3 = item.third_central_moment(item.data_seismo)
-    #     data_3cm.append(cm3)
-    #
-    # data_skew_parsons = []
-    # for item in aggregate_array:
-    #     skp = item.get_skew_parsons(item.data_seismo)
-    #     data_skew_parsons.append(skp)
-    #
-    # data_skew_3rdCM = []
-    # for item in aggregate_array:
-    #     sk3cm = item.get_skew_3rdCM(item.data_seismo)
-    #     data_skew_3rdCM.append(sk3cm)
-    #
-    # data_stdev = []
-    # for item in aggregate_array:
-    #     d = item.get_stddev(item.data_seismo)
-    #     data_stdev.append(d)
-    #
-    # temp = []
-    # for item in aggregate_array:
-    #     d = item.get_data_avg(item.data_temperature)
-    #     temp.append(d)
-    #
-    # press = []
-    # for item in aggregate_array:
-    #     d = item.get_data_avg(item.data_pressure)
-    #     press.append(d)
-    #
-    # spectrumdata = [
-    #     utcobjects,
-    #     data_mean,
-    #     temp,
-    #     press,
-    #     data_3cm,
-    #     data_skew_3rdCM,
-    #     data_skew_parsons,
-    #     data_rms,
-    #     data_stdev
-    # ]
-    #
-    # plotlabels = [
-    #     '',
-    #     'Mean of tilt data.',
-    #     'Room temperature.',
-    #     'Room pressure.',
-    #     'Third Central Moment.',
-    #     'Skew of 3rd Central Moment.',
-    #     'Pearsons second coefficient of skewness.',
-    #     'RMS - Changes in waveform strength.',
-    #     'Standard Deviation - Changes in amplitude variability, so may track with StdDev.'
-    # ]
-    #
-    # # =========================================================
-    # # Statistical plots
-    # # title = f'Stats. Window of {2 * halfwindow} samples every {step} samples. {lowvalue}hz to {highvalue}hz.'
-    # title = f'Stats. Window of {2 * aggregate_halfwindow} samples every {aggregate_step} samples. Full Spectrum.'
-    # plot(spectrumdata, plotlabels, df, filename=savefile, title=title)
+    # Statistical plots
+    # title = f'Stats. Window of {2 * halfwindow} samples every {step} samples. {lowvalue}hz to {highvalue}hz.'
+    title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
+    plot(spectrumdata, plotlabels, df, filename="savefile", title=title)
     #
     # # # =========================================================
     # # # Scatterplots
@@ -249,7 +234,6 @@ if __name__ == '__main__':
     # # plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
     # # plot_scatter(temp, data_rms, filename='diag_tmp_prs', title='x: Temp, y: RMS')
     # # plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
-    # # plot_scatter(temp, data_kurtosis, filename='diag_tmp_krt', title='x: Temp, y: Kurtosis')
     # # plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
     # # plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
     # # plot_scatter(press, data_kurtosis, filename='diag_prs_krt', title='x: Pressure, y: Kurtosis')

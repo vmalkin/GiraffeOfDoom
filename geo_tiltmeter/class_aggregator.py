@@ -2,6 +2,7 @@ import numpy as np
 from scipy.stats import kurtosis, skew
 from scipy.signal import welch, butter, sosfiltfilt, detrend
 import constants as k
+from math import floor
 from datetime import datetime, timezone
 
 
@@ -71,19 +72,19 @@ class Aggregator:
 
 # a wee helper function to use the above class to decimate data and return it
 def basic_aggregated_list(data, halfwindowseconds, stepseconds):
-    print(f'... split out data.')
     data = np.array(data)
     posix_data = data[:, 0]
     seis_data = data[:, 1]
     temp_data = data[:, 2]
     pressure_data = data[:, 3]
     # # detrend the seismic data
-    # seis_data = detrend(seis_data, type='linear')
+    seis_data = detrend(seis_data, type='linear')
 
     print(f'... create aggregated array.')
     print(f'Pass One - Create bins, bin width is {2 * halfwindowseconds} seconds at intervals of {stepseconds} seconds.')
     startdate = int(posix_data[0]) - 1
     enddate = int(posix_data[-1]) + 1
+
     binarray = []
     for i in range(startdate, enddate + 1, stepseconds):
         binstart = i
@@ -92,19 +93,15 @@ def basic_aggregated_list(data, halfwindowseconds, stepseconds):
         binarray.append(d)
 
     print(f'Pass Two - Add data to correct bin.')
-    for h in range(0, len(binarray)):
-        for i in range(0, len(posix_data) + 1):
-            if posix_data[i] >= binarray[h].date_start:
-                if posix_data[i] < binarray[h].date_stop:
-                    binarray[h].data_seismo.append(seis_data[i])
-                    binarray[h].data_temperature.append(temp_data[i])
-                    binarray[h].data_pressure.append(pressure_data[i])
-                else:
-                    break
-            else:
-                break
-        print(f'Bin {h} / {len(binarray) - 1} completed.')
+    for i in range (0, len(posix_data)):
+        # Calculate the bin index value.
+        bin_number = floor((posix_data[i] - startdate) / stepseconds)
 
+        binarray[bin_number].data_seismo.append(seis_data[i])
+        binarray[bin_number].data_temperature.append(temp_data[i])
+        binarray[bin_number].data_pressure.append(pressure_data[i])
+        if i % 100000 == 0:
+            print(f'Pass Two - {i} / {len(posix_data)}')
 
     print(f'Bin Array Finished.')
     return binarray
