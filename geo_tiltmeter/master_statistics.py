@@ -93,9 +93,9 @@ if __name__ == '__main__':
     start_time = int(end_time - interval_seconds)
     startfile = standard_stuff.posix2utc(start_time, '%Y-%m-%d') + '.csv'
 
-    # # TO manually override file selection, do this:
-    # startfile = '2026-10-22.csv'
-    # endfile = '2026-10-24.csv'
+    # TO manually override file selection, do this:
+    startfile = '2026-11-24.csv'
+    endfile = '2026-11-30.csv'
 
     # Get the list of logfiles
     logfile_list = os.listdir(k.dir_saves['logs'])
@@ -134,8 +134,13 @@ if __name__ == '__main__':
     chop = 86400 * k.datapersecond
     data_1_day = data_7_day[-chop:]
 
-    # Use the helper function in the aggregator class to bin the data.
-
+    binned_data = class_aggregator.basic_aggregated_list(
+        data=data_7_day,
+        halfwindowseconds=60*5,
+        stepseconds=60*10
+    )
+    for item in binned_data:
+        print(item.data_seismo)
     # =========================================================
     # CREATE binned data
     # Our stats are based on what is happening along a window

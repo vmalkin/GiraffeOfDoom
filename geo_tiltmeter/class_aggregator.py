@@ -72,36 +72,39 @@ class Aggregator:
 # a wee helper function to use the above class to decimate data and return it
 def basic_aggregated_list(data, halfwindowseconds, stepseconds):
     print(f'... split out data.')
-    data = np.array(data, dtype=float)
+    data = np.array(data)
     posix_data = data[:, 0]
     seis_data = data[:, 1]
     temp_data = data[:, 2]
     pressure_data = data[:, 3]
     # # detrend the seismic data
     # seis_data = detrend(seis_data, type='linear')
-    halfwindow = halfwindowseconds * k.datapersecond
-    step = stepseconds * k.datapersecond
 
     print(f'... create aggregated array.')
     print(f'Pass One - Create bins, bin width is {2 * halfwindowseconds} seconds at intervals of {stepseconds} seconds.')
-    startdate = posix_data[0]
-    enddate = posix_data[-1]
+    startdate = int(posix_data[0]) - 1
+    enddate = int(posix_data[-1]) + 1
     binarray = []
-    for i in range(startdate, enddate + 1, step):
+    for i in range(startdate, enddate + 1, stepseconds):
         binstart = i
-        binend = i + (2 * halfwindow)
+        binend = i + (2 * halfwindowseconds)
         d = Aggregator(binstart, binend)
         binarray.append(d)
 
     print(f'Pass Two - Add data to correct bin.')
-        for binobject in binarray:
-            for dates in posix_data:
-                if dates >= binobject.date_start:
-                    if dates < binobject.date_stop:
-                        binobject.data_seismo.append(seis_data[i])
-                        binobject.temp_data.append(temp_data[i])
-                        binobject.pressure_data.append(pressure_data[i])
+    for h in range(0, len(binarray)):
+        for i in range(0, len(posix_data) + 1):
+            if posix_data[i] >= binarray[h].date_start:
+                if posix_data[i] < binarray[h].date_stop:
+                    binarray[h].data_seismo.append(seis_data[i])
+                    binarray[h].data_temperature.append(temp_data[i])
+                    binarray[h].data_pressure.append(pressure_data[i])
+                else:
+                    break
+            else:
+                break
+        print(f'Bin {h} / {len(binarray) - 1} completed.')
 
 
     print(f'Bin Array Finished.')
-    return aggregated_array
+    return binarray
