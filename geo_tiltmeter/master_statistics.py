@@ -228,16 +228,14 @@ if __name__ == '__main__':
     title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
     plot(spectrumdata, plotlabels, df, filename="savefile", title=title)
     #
-    # # # =========================================================
-    # # # Scatterplots
-    # # plot_scatter(data_stdev, data_rms, filename='sctr_7_stdv_rms', title='x: Std Dev, y: RMS')
-    # # plot_scatter(data_rms, data_kurtosis, filename='sctr_7_rms_kurt', title='x: RMS, y: Kurtosis')
-    # # plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
-    # # plot_scatter(temp, data_rms, filename='diag_tmp_prs', title='x: Temp, y: RMS')
-    # # plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
-    # # plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
-    # # plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
-    # # plot_scatter(press, data_kurtosis, filename='diag_prs_krt', title='x: Pressure, y: Kurtosis')
+    # =========================================================
+    # Scatterplots
+    plot_scatter(data_stdev, data_rms, filename='sctr_7_stdv_rms', title='x: Std Dev, y: RMS')
+    plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
+    plot_scatter(temp, data_rms, filename='diag_tmp_prs', title='x: Temp, y: RMS')
+    plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
+    plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
+    plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
 
     # =========================================================
     # Some stats on processing time.
