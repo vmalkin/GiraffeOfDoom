@@ -83,6 +83,7 @@ def plot(spectrum_subarrays, plotlabels, dateformat, filename, title):
 if __name__ == '__main__':
     # each entry in data is [posix, data1, data2, etc].
     # The size of the FFT data we want to process (6 hours)
+    processing_start = time.time()
     print(f'*** BEGIN load CSV data ***')
     # Decide on time interval we are plotting for. We can split off smaller intervals based on a larger list
     # Parse logfile directory for file names that fit our interval
@@ -238,10 +239,10 @@ if __name__ == '__main__':
     # # plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
     # # plot_scatter(press, data_kurtosis, filename='diag_prs_krt', title='x: Pressure, y: Kurtosis')
 
-    # # =========================================================
-    # # Some stats on processing time.
-    # end = time.time()
-    # elapsed_time = end - start
-    # print(f"\n")
-    # print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
-    # print(f'\n*** END Plotter ***')
+    # =========================================================
+    # Some stats on processing time.
+    processing_end = time.time()
+    elapsed_time = processing_end - processing_start
+    print(f"\n")
+    print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
+    print(f'\n*** END Plotter ***')
