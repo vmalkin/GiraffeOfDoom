@@ -72,7 +72,7 @@ if __name__ == "__main__":
     # =========================================================
     # Create Spectrogram
     print(f'*** Spectrograms')
-    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindow=0, step=1)
+    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
     utctimes = []
     data = []
     for item in spectrumdata:
@@ -168,7 +168,7 @@ if __name__ == "__main__":
     # =========================================================
     # Test helicorder with traditional readout.
     print(f'*** Basic seismic.')
-    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindow=0, step=1)
+    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
     utctimes = []
     data = []
     for item in spectrumdata:

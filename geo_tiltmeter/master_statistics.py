@@ -80,6 +80,79 @@ def plot(spectrum_subarrays, plotlabels, dateformat, filename, title):
     plt.close()
 
 
+def stats_analysis(binned_data):
+    utcobjects = []
+    for item in binned_data:
+        utc = item.get_avg_posix()
+        utcobj = item.return_utc_timeobject(utc)
+        utcobjects.append(utcobj)
+
+    data_mean = []
+    for item in binned_data:
+        dmn = item.get_data_avg(item.data_seismo)
+        data_mean.append(dmn)
+
+    data_rms = []
+    for item in binned_data:
+        dmn = item.get_rms(item.data_seismo)
+        data_rms.append(dmn)
+
+    data_3cm = []
+    for item in binned_data:
+        cm3 = item.third_central_moment(item.data_seismo)
+        data_3cm.append(cm3)
+
+    data_skew_parsons = []
+    for item in binned_data:
+        skp = item.get_skew_parsons(item.data_seismo)
+        data_skew_parsons.append(skp)
+
+    data_skew_3rdCM = []
+    for item in binned_data:
+        sk3cm = item.get_skew_3rdCM(item.data_seismo)
+        data_skew_3rdCM.append(sk3cm)
+
+    data_stdev = []
+    for item in binned_data:
+        d = item.get_stddev(item.data_seismo)
+        data_stdev.append(d)
+
+    temp = []
+    for item in binned_data:
+        d = item.get_data_avg(item.data_temperature)
+        temp.append(d)
+
+    press = []
+    for item in binned_data:
+        d = item.get_data_avg(item.data_pressure)
+        press.append(d)
+
+    spectrumdata = [
+        utcobjects,
+        data_mean,
+        temp,
+        press,
+        data_3cm,
+        data_skew_3rdCM,
+        data_skew_parsons,
+        data_rms,
+        data_stdev
+    ]
+
+    plotlabels = [
+        '',
+        'Mean of tilt data.',
+        'Room temperature.',
+        'Room pressure.',
+        'Third Central Moment.',
+        'Skew of 3rd Central Moment.',
+        'Pearsons second coefficient of skewness.',
+        'RMS - Changes in waveform strength.',
+        'Standard Deviation - Changes in amplitude variability, so may track with StdDev.'
+    ]
+    return plotlabels, spectrumdata
+
+
 if __name__ == '__main__':
     # each entry in data is [posix, data1, data2, etc].
     # The size of the FFT data we want to process (6 hours)
@@ -146,95 +219,35 @@ if __name__ == '__main__':
         stepseconds=steps
     )
 
+    window = 60 # seconds
+    steps = window * 2
     binned_1_data = class_aggregator.basic_aggregated_list(
         data=data_1_day,
         halfwindowseconds=window,
         stepseconds=steps
     )
 
-    utcobjects = []
-    for item in binned_7_data:
-        utc = item.get_avg_posix()
-        utcobj = item.return_utc_timeobject(utc)
-        utcobjects.append(utcobj)
-
-    data_mean = []
-    for item in binned_7_data:
-        dmn = item.get_data_avg(item.data_seismo)
-        data_mean.append(dmn)
-
-    data_rms = []
-    for item in binned_7_data:
-        dmn = item.get_rms(item.data_seismo)
-        data_rms.append(dmn)
-
-    data_3cm = []
-    for item in binned_7_data:
-        cm3 = item.third_central_moment(item.data_seismo)
-        data_3cm.append(cm3)
-
-    data_skew_parsons = []
-    for item in binned_7_data:
-        skp = item.get_skew_parsons(item.data_seismo)
-        data_skew_parsons.append(skp)
-
-    data_skew_3rdCM = []
-    for item in binned_7_data:
-        sk3cm = item.get_skew_3rdCM(item.data_seismo)
-        data_skew_3rdCM.append(sk3cm)
-
-    data_stdev = []
-    for item in binned_7_data:
-        d = item.get_stddev(item.data_seismo)
-        data_stdev.append(d)
-
-    temp = []
-    for item in binned_7_data:
-        d = item.get_data_avg(item.data_temperature)
-        temp.append(d)
-
-    press = []
-    for item in binned_7_data:
-        d = item.get_data_avg(item.data_pressure)
-        press.append(d)
-
-    spectrumdata = [
-        utcobjects,
-        data_mean,
-        temp,
-        press,
-        data_3cm,
-        data_skew_3rdCM,
-        data_skew_parsons,
-        data_rms,
-        data_stdev
-    ]
-
-    plotlabels = [
-        '',
-        'Mean of tilt data.',
-        'Room temperature.',
-        'Room pressure.',
-        'Third Central Moment.',
-        'Skew of 3rd Central Moment.',
-        'Pearsons second coefficient of skewness.',
-        'RMS - Changes in waveform strength.',
-        'Standard Deviation - Changes in amplitude variability, so may track with StdDev.'
-    ]
-
-    # =========================================================
-    # Statistical plots
-    # title = f'Stats. Window of {2 * halfwindow} samples every {step} samples. {lowvalue}hz to {highvalue}hz.'
+    plotlabels, spectrumdata = stats_analysis(binned_1_data)
     title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
-    plot(spectrumdata, plotlabels, df, filename="savefile", title=title)
-    #
+    plot(spectrumdata, plotlabels, df, filename="days_1", title=title)
+
+    plotlabels, spectrumdata = stats_analysis(binned_7_data)
+    title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
+    plot(spectrumdata, plotlabels, df, filename="days_7", title=title)
+
     # =========================================================
     # Scatterplots
+    data_mean = spectrumdata[1]
+    temp = spectrumdata[2]
+    press = spectrumdata[3]
+    data_rms = spectrumdata[7]
+    data_stdev = spectrumdata[8]
+
     plot_scatter(data_stdev, data_rms, filename='sctr_7_stdv_rms', title='x: Std Dev, y: RMS')
     plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
-    plot_scatter(temp, data_rms, filename='diag_tmp_prs', title='x: Temp, y: RMS')
+    plot_scatter(temp, data_rms, filename='diag_tmp_rms', title='x: Temp, y: RMS')
     plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
-    plot_scatter(press, data_rms, filename='diag_prs_prs', title='x: Pressure, y: RMS')
+    plot_scatter(press, data_rms, filename='diag_prs_rms', title='x: Pressure, y: RMS')
     plot_scatter(press, data_stdev, filename='diag_prs_stdv', title='x: Pressure, y: Std Dev')
 
     # =========================================================
