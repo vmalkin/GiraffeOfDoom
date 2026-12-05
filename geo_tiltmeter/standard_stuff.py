@@ -22,6 +22,11 @@ def utc2posix(utcstring, timeformat):
     return epoch_time
 
 
+def return_utc_timeobject(psx):
+    tim = datetime.fromtimestamp(psx, tz=timezone.utc)
+    return tim
+
+
 def filter_median(numerical_data, filter_halfwindow):
     # Takes in an array of csv data. single values only.
     returnarray = []

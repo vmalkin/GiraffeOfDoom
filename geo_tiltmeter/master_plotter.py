@@ -15,15 +15,17 @@ from scipy.signal import butter, sosfiltfilt
 # We might be able to use a Pipe from the data writer to communicate it's current state, to know when it is safe to parse
 # data files without causing a conflict
 if __name__ == "__main__":
+    processing_start = time.time()
     print(f'*** BEGIN load CSV data ***')
-    # Decide on time interval we are plotting for. We can split off smaller intervals based on a larger list
-    # Parse logfile directory for file names that fit our interval
-    # The Master List is no more than the last 7 days of data.
-    duration_seconds = 86400 * 7
+    interval_seconds = 86400 * 7
     end_time = int(time.time())
     endfile = standard_stuff.posix2utc(end_time, '%Y-%m-%d') + '.csv'
-    start_time = int(end_time - duration_seconds)
+    start_time = int(end_time - interval_seconds)
     startfile = standard_stuff.posix2utc(start_time, '%Y-%m-%d') + '.csv'
+
+    # # TO manually override file selection, do this:
+    # startfile = '2026-11-24.csv'
+    # endfile = '2026-11-30.csv'
 
     # Get the list of logfiles
     logfile_list = os.listdir(k.dir_saves['logs'])
@@ -51,153 +53,153 @@ if __name__ == "__main__":
     print(f'*** END load CSV data ***\n')
 
     # We do need to sanitise the master list. Nans must be deleted from seismic data
-    sanitised_list = []
+    data_7_day = []
     for item in masterlist:
         if np.isnan(item[1]):
             print(f'{item} is purged.')
         else:
-            sanitised_list.append(item)
+            data_7_day.append(item)
+    data_7_day = np.array(data_7_day)
+    utctimes = data_7_day[:, 0]
+    tilt = data_7_day[:, 1]
+    temp = data_7_day[:, 2]
+    press = data_7_day[:, 3]
+    utcobjects = []
+    for item in utctimes:
+        utcobjects.append(standard_stuff.return_utc_timeobject(item))
 
-    # The next step is to decide what gets plotted as raw data, what gets turned into aggregated data for plotting, etc.
-    # The aggregator effectively smooths data, so this does not need to happen in a plotter. Gaps in data might cause
-    # spikes, so a median filter might be needed
-    # Matplotlib needs UTC time objects.
-
-    # CREATE aggregated data
-    # [utc_object_time, seismic_data, temperature_data, pressure_data]
-    print(f'*** BEGIN Plotter ***\n')
-    one_day_slice_interval = -1 * (86400 * k.datapersecond) * 1
-    one_day_slice = sanitised_list[one_day_slice_interval:]
-
+    tilt_1_day = tilt[-86400*k.datapersecond:]
+    utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
     # =========================================================
     # Create Spectrogram
     print(f'*** Spectrograms')
-    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
-    utctimes = []
-    data = []
-    for item in spectrumdata:
-        dd = item.get_data_avg(item.data_seismo)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        utctimes.append(to)
-    frq = 10
     plotter_spectrum_quick.wrapper(
-        utc=utctimes,
-        data=data,
-        fs=frq,
+        utc=utcobjects,
+        data=tilt,
+        fs=k.datapersecond,
         nfft=8192,
         fmin=10 ** -3,
         fmax=5 * 10 ** 0,
-        title="Quick spectrum",
-        savefile="spec_quick.png"
+        title="7 Day Spectrum",
+        savefile="spec_7_day.png"
+    )
+    plotter_spectrum_quick.wrapper(
+        utc=utcobjects_1_day,
+        data=tilt_1_day,
+        fs=k.datapersecond,
+        nfft=8192,
+        fmin=10 ** -3,
+        fmax=5 * 10 ** 0,
+        title="One Day Spectrum",
+        savefile="spec_1_day.png"
     )
 
-    # =========================================================
-    # One Day Plotter
-    print(f'*** One-day plot.')
-    hlfwindow = k.datapersecond * 30
-    step = hlfwindow * 2
-    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,hlfwindow, step)
-    utctimes = []
-    data = []
-    temperature = []
-    pressure = []
-    for item in spectrumdata:
-        dd = item.get_data_avg(item.data_seismo)
-        tt = item.get_data_avg(item.data_temperature)
-        pp = item.get_data_avg(item.data_pressure)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        temperature.append(tt)
-        pressure.append(pp)
-        utctimes.append(to)
-
-    deltapressure = []
-    for i in range(1, len(pressure)):
-        d = pressure[i] - pressure[i - 1]
-        deltapressure.append(d)
-    deltapressure.append(d)
-
-    plotter_current_day.wrapper(
-        utctimes=utctimes,
-        data=data,
-        temperature=temperature,
-        pressure=pressure,
-        deltapressure=deltapressure,
-        title='One Day Plot',
-        filename='one_day.png'
-    )
-
+    # # =========================================================
+    # # One Day Plotter
+    # print(f'*** One-day plot.')
+    # hlfwindow = k.datapersecond * 30
+    # step = hlfwindow * 2
+    # spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,hlfwindow, step)
+    # utctimes = []
+    # data = []
+    # temperature = []
+    # pressure = []
+    # for item in spectrumdata:
+    #     dd = item.get_data_avg(item.data_seismo)
+    #     tt = item.get_data_avg(item.data_temperature)
+    #     pp = item.get_data_avg(item.data_pressure)
+    #     to = item.return_utc_timeobject(item.get_avg_posix())
+    #     data.append(dd)
+    #     temperature.append(tt)
+    #     pressure.append(pp)
+    #     utctimes.append(to)
+    #
+    # deltapressure = []
+    # for i in range(1, len(pressure)):
+    #     d = pressure[i] - pressure[i - 1]
+    #     deltapressure.append(d)
+    # deltapressure.append(d)
+    #
+    # plotter_current_day.wrapper(
+    #     utctimes=utctimes,
+    #     data=data,
+    #     temperature=temperature,
+    #     pressure=pressure,
+    #     deltapressure=deltapressure,
+    #     title='One Day Plot',
+    #     filename='one_day.png'
+    # )
+    #
     # =========================================================
     # Seven Day Plotter
     print(f'*** Seven-day plot.')
-    hlfwindow = 5 * 60 * k.datapersecond
-    step = hlfwindow * 2
-    spectrumdata = class_aggregator.basic_aggregated_list(sanitised_list, hlfwindow, step)
-    utctimes = []
-    data = []
-    temperature = []
-    pressure = []
-    print(f'... Parse 7-day data')
-    for item in spectrumdata:
-        dd = item.get_data_avg(item.data_seismo)
-        tt = item.get_median(item.data_temperature)
-        pp = item.get_median(item.data_pressure)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        temperature.append(tt)
-        pressure.append(pp)
-        utctimes.append(to)
-    print(f'... Calculate dP')
-    deltapressure = []
-    for i in range(1, len(pressure)):
-        d = pressure[i] - pressure[i - 1]
-        deltapressure.append(d)
-    deltapressure.append(d)
-    print(f'... Plt 7-day.')
+    # hlfwindow = 5 * 60 * k.datapersecond
+    # step = hlfwindow * 2
+    # # spectrumdata = class_aggregator.basic_aggregated_list(sanitised_list, hlfwindow, step)
+    # utctimes = []
+    # data = []
+    # temperature = []
+    # pressure = []
+    # print(f'... Parse 7-day data')
+    # for item in spectrumdata:
+    #     dd = item.get_data_avg(item.data_seismo)
+    #     tt = item.get_median(item.data_temperature)
+    #     pp = item.get_median(item.data_pressure)
+    #     to = item.return_utc_timeobject(item.get_avg_posix())
+    #     data.append(dd)
+    #     temperature.append(tt)
+    #     pressure.append(pp)
+    #     utctimes.append(to)
+    # print(f'... Calculate dP')
+    # deltapressure = []
+    # for i in range(1, len(pressure)):
+    #     d = pressure[i] - pressure[i - 1]
+    #     deltapressure.append(d)
+    # deltapressure.append(d)
+    # print(f'... Plt 7-day.')
     plotter_current_day.wrapper(
-        utctimes=utctimes,
-        data=data,
-        temperature=temperature,
-        pressure=pressure,
-        deltapressure=deltapressure,
+        utctimes=utcobjects,
+        data=tilt,
+        temperature=temp,
+        pressure=press,
+        deltapressure=None,
         title='Seven Day Plot',
         filename='seven_day.png'
     )
 
-    # =========================================================
-    # Test helicorder with traditional readout.
-    print(f'*** Basic seismic.')
-    spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
-    utctimes = []
-    data = []
-    for item in spectrumdata:
-        dd = item.get_data_avg(item.data_seismo)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        utctimes.append(to)
-    # Convert data to dx/dt
-    dxdt = []
-    for i in range(1, len(data)):
-        dd = data[i] - data[i - 1]
-        dxdt.append(dd)
-    utctimes.pop(0)
-
-    for i in range(0, 4):
-        hw = k.datapersecond * 3
-        dxdt = standard_stuff.filter_average(dxdt, filter_halfwindow=hw)
-        utctimes = utctimes[hw:-hw]
-    multiprc_dual.main(utctimes, dxdt)
-
-    # =========================================================
-    # Some stats on processing time.
-    data_end = masterlist[0][0]
-    data_start = masterlist[-1][0]
-    data_length = len(masterlist)
-    readingspersecond = data_length / (data_start - data_end)
-    elapsed_end = time.time()
-    elapsed_time = elapsed_end - end_time
-    print(f"\n")
-    print(f'Sensor is running at {readingspersecond}  readings per second.')
-    print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
-    print(f'\n*** END Plotter ***')
+    # # # =========================================================
+    # # # Test helicorder with traditional readout.
+    # # print(f'*** Basic seismic.')
+    # # spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
+    # # utctimes = []
+    # # data = []
+    # # for item in spectrumdata:
+    # #     dd = item.get_data_avg(item.data_seismo)
+    # #     to = item.return_utc_timeobject(item.get_avg_posix())
+    # #     data.append(dd)
+    # #     utctimes.append(to)
+    # # # Convert data to dx/dt
+    # # dxdt = []
+    # # for i in range(1, len(data)):
+    # #     dd = data[i] - data[i - 1]
+    # #     dxdt.append(dd)
+    # # utctimes.pop(0)
+    # #
+    # # for i in range(0, 4):
+    # #     hw = k.datapersecond * 3
+    # #     dxdt = standard_stuff.filter_average(dxdt, filter_halfwindow=hw)
+    # #     utctimes = utctimes[hw:-hw]
+    # # multiprc_dual.main(utctimes, dxdt)
+    #
+    # # =========================================================
+    # # Some stats on processing time.
+    # data_end = masterlist[0][0]
+    # data_start = masterlist[-1][0]
+    # data_length = len(masterlist)
+    # readingspersecond = data_length / (data_start - data_end)
+    # elapsed_end = time.time()
+    # elapsed_time = elapsed_end - end_time
+    # print(f"\n")
+    # print(f'Sensor is running at {readingspersecond}  readings per second.')
+    # print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
+    # print(f'\n*** END Plotter ***')
