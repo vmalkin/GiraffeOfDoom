@@ -7,13 +7,8 @@ import class_aggregator
 import os
 import constants as k
 import numpy as np
-from scipy.signal import butter, sosfiltfilt
 
-# This plotter will load data from CSV logfiles. This is an experiment to see if performance and speed are practically affected
-# and if this bypasses the weird SQLite file-access errors I've been having.
 
-# We might be able to use a Pipe from the data writer to communicate it's current state, to know when it is safe to parse
-# data files without causing a conflict
 if __name__ == "__main__":
     processing_start = time.time()
     print(f'*** BEGIN load CSV data ***')
