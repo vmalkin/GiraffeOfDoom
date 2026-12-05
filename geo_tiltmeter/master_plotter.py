@@ -1,6 +1,6 @@
 import standard_stuff
 import plotter_spectrum_quick
-import multiprc_dual
+import plotter_helicord
 import plotter_current_day
 import time
 import class_aggregator
@@ -94,112 +94,87 @@ if __name__ == "__main__":
         savefile="spec_1_day.png"
     )
 
-    # # =========================================================
-    # # One Day Plotter
-    # print(f'*** One-day plot.')
-    # hlfwindow = k.datapersecond * 30
-    # step = hlfwindow * 2
-    # spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,hlfwindow, step)
-    # utctimes = []
-    # data = []
-    # temperature = []
-    # pressure = []
-    # for item in spectrumdata:
-    #     dd = item.get_data_avg(item.data_seismo)
-    #     tt = item.get_data_avg(item.data_temperature)
-    #     pp = item.get_data_avg(item.data_pressure)
-    #     to = item.return_utc_timeobject(item.get_avg_posix())
-    #     data.append(dd)
-    #     temperature.append(tt)
-    #     pressure.append(pp)
-    #     utctimes.append(to)
-    #
-    # deltapressure = []
-    # for i in range(1, len(pressure)):
-    #     d = pressure[i] - pressure[i - 1]
-    #     deltapressure.append(d)
-    # deltapressure.append(d)
-    #
-    # plotter_current_day.wrapper(
-    #     utctimes=utctimes,
-    #     data=data,
-    #     temperature=temperature,
-    #     pressure=pressure,
-    #     deltapressure=deltapressure,
-    #     title='One Day Plot',
-    #     filename='one_day.png'
-    # )
+    # =========================================================
+    # One Day Plotter
+    print(f'*** One-day plot.')
+    binarray = class_aggregator.basic_aggregated_list(data_7_day[-86400*k.datapersecond:], 30, 60)
+    utctimes = []
+    data = []
+    temperature = []
+    pressure = []
+    for item in binarray:
+        dd = item.get_data_avg(item.data_seismo)
+        tt = item.get_data_avg(item.data_temperature)
+        pp = item.get_data_avg(item.data_pressure)
+        to = item.return_utc_timeobject(item.get_avg_posix())
+        data.append(dd)
+        temperature.append(tt)
+        pressure.append(pp)
+        utctimes.append(to)
+    deltapressure = []
+    for i in range(1, len(pressure)):
+        d = pressure[i] - pressure[i - 1]
+        deltapressure.append(d)
+    deltapressure.append(d)
+    plotter_current_day.wrapper(
+        utctimes=utctimes,
+        data=data,
+        temperature=temperature,
+        pressure=pressure,
+        deltapressure=deltapressure,
+        title='One Day Plot',
+        filename='one_day.png'
+    )
     #
     # =========================================================
     # Seven Day Plotter
     print(f'*** Seven-day plot.')
-    # hlfwindow = 5 * 60 * k.datapersecond
-    # step = hlfwindow * 2
-    # # spectrumdata = class_aggregator.basic_aggregated_list(sanitised_list, hlfwindow, step)
-    # utctimes = []
-    # data = []
-    # temperature = []
-    # pressure = []
-    # print(f'... Parse 7-day data')
-    # for item in spectrumdata:
-    #     dd = item.get_data_avg(item.data_seismo)
-    #     tt = item.get_median(item.data_temperature)
-    #     pp = item.get_median(item.data_pressure)
-    #     to = item.return_utc_timeobject(item.get_avg_posix())
-    #     data.append(dd)
-    #     temperature.append(tt)
-    #     pressure.append(pp)
-    #     utctimes.append(to)
-    # print(f'... Calculate dP')
-    # deltapressure = []
-    # for i in range(1, len(pressure)):
-    #     d = pressure[i] - pressure[i - 1]
-    #     deltapressure.append(d)
-    # deltapressure.append(d)
-    # print(f'... Plt 7-day.')
+    binarray = class_aggregator.basic_aggregated_list(data_7_day, 30, 60)
+    utctimes = []
+    data = []
+    temperature = []
+    pressure = []
+    for item in binarray:
+        dd = item.get_data_avg(item.data_seismo)
+        tt = item.get_data_avg(item.data_temperature)
+        pp = item.get_data_avg(item.data_pressure)
+        to = item.return_utc_timeobject(item.get_avg_posix())
+        data.append(dd)
+        temperature.append(tt)
+        pressure.append(pp)
+        utctimes.append(to)
+    deltapressure = []
+    for i in range(1, len(pressure)):
+        d = pressure[i] - pressure[i - 1]
+        deltapressure.append(d)
+    deltapressure.append(d)
     plotter_current_day.wrapper(
-        utctimes=utcobjects,
-        data=tilt,
-        temperature=temp,
-        pressure=press,
-        deltapressure=None,
+        utctimes=utctimes,
+        data=data,
+        temperature=temperature,
+        pressure=pressure,
+        deltapressure=deltapressure,
         title='Seven Day Plot',
         filename='seven_day.png'
     )
 
-    # # # =========================================================
-    # # # Test helicorder with traditional readout.
-    # # print(f'*** Basic seismic.')
-    # # spectrumdata = class_aggregator.basic_aggregated_list(one_day_slice,halfwindowseconds=0, stepseconds=1)
-    # # utctimes = []
-    # # data = []
-    # # for item in spectrumdata:
-    # #     dd = item.get_data_avg(item.data_seismo)
-    # #     to = item.return_utc_timeobject(item.get_avg_posix())
-    # #     data.append(dd)
-    # #     utctimes.append(to)
-    # # # Convert data to dx/dt
-    # # dxdt = []
-    # # for i in range(1, len(data)):
-    # #     dd = data[i] - data[i - 1]
-    # #     dxdt.append(dd)
-    # # utctimes.pop(0)
-    # #
-    # # for i in range(0, 4):
-    # #     hw = k.datapersecond * 3
-    # #     dxdt = standard_stuff.filter_average(dxdt, filter_halfwindow=hw)
-    # #     utctimes = utctimes[hw:-hw]
-    # # multiprc_dual.main(utctimes, dxdt)
-    #
-    # # =========================================================
-    # # Some stats on processing time.
-    # data_end = masterlist[0][0]
-    # data_start = masterlist[-1][0]
-    # data_length = len(masterlist)
-    # readingspersecond = data_length / (data_start - data_end)
-    # elapsed_end = time.time()
-    # elapsed_time = elapsed_end - end_time
-    # print(f"\n")
-    # print(f'Sensor is running at {readingspersecond}  readings per second.')
-    # print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
-    # print(f'\n*** END Plotter ***')
+    # =========================================================
+    # Test helicorder with traditional readout.
+    print(f'*** Basic seismic.')
+    plotter_helicord.wrapper(
+        utctimeobjects=utcobjects_1_day,
+        data=tilt
+    )
+
+    # =========================================================
+    # Some stats on processing time.
+    data_end = masterlist[0][0]
+    data_start = masterlist[-1][0]
+    data_length = len(masterlist)
+    readingspersecond = data_length / (data_start - data_end)
+    elapsed_end = time.time()
+    elapsed_time = elapsed_end - end_time
+    print(f"\n")
+    print(f'Sensor is running at {readingspersecond}  readings per second.')
+    print(f"Elapsed time: {elapsed_time / 60:.2f} minutes.")
+    print(f'\n*** END Plotter ***')
