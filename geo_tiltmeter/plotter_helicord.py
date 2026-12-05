@@ -48,12 +48,12 @@ def plot(df,
 
     # ax[1] = ax1.twinx()
     ax[2].plot(utctimes, pressure, c=ink_colour[2], linewidth=1)
-    axsec = ax[2].twinx()
-    deltpressure_clr = '#56566f'
-    axsec.plot(utctimes, deltapressure, c=deltpressure_clr, linewidth=1)
-    axsec.set_ylabel('Δ pressure', color=deltpressure_clr)
-    axsec.set_ylim([-20, 20])
-    axsec.grid(visible=False)
+    # axsec = ax[2].twinx()
+    # deltpressure_clr = '#56566f'
+    # axsec.plot(utctimes, deltapressure, c=deltpressure_clr, linewidth=1)
+    # axsec.set_ylabel('Δ pressure', color=deltpressure_clr)
+    # axsec.set_ylim([-20, 20])
+    # axsec.grid(visible=False)
 
     ax[2].set_ylabel("Barometer. HPa.", color=ink_colour[2])
     # ax[2].set_ylim([dx_ymin, dx_ymax])
