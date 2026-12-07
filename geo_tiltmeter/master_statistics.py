@@ -227,24 +227,25 @@ if __name__ == '__main__':
         stepseconds=steps
     )
 
-    plotlabels, spectrumdata = stats_analysis(binned_1_data)
+    plotlabels1, spectrumdata1 = stats_analysis(binned_1_data)
     title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
-    plot(spectrumdata, plotlabels, df, filename="days_1", title=title)
+    plot(spectrumdata1, plotlabels1, df, filename="days_1", title=title)
 
-    plotlabels, spectrumdata = stats_analysis(binned_7_data)
+    plotlabels7, spectrumdata7 = stats_analysis(binned_7_data)
     title = f'Stats. Window of {2 * window} seconds every {steps} seconds. Full Spectrum.'
-    plot(spectrumdata, plotlabels, df, filename="days_7", title=title)
+    plot(spectrumdata7, plotlabels7, df, filename="days_7", title=title)
 
     # =========================================================
     # Scatterplots
-    data_mean = spectrumdata[1]
-    temp = spectrumdata[2]
-    press = spectrumdata[3]
-    data_rms = spectrumdata[7]
-    data_stdev = spectrumdata[8]
+    data_mean = spectrumdata1[1]
+    temp = spectrumdata1[2]
+    press = spectrumdata1[3]
+    data_rms = spectrumdata1[7]
+    data_stdev = spectrumdata1[8]
 
     plot_scatter(data_stdev, data_rms, filename='sctr_7_stdv_rms', title='x: Std Dev, y: RMS')
     plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
+    plot_scatter(press, data_mean, filename='sctr_7_press_mean', title='x: Pressure, y: Mean')
     plot_scatter(temp, data_rms, filename='diag_tmp_rms', title='x: Temp, y: RMS')
     plot_scatter(temp, data_stdev, filename='diag_tmp_stdv', title='x: Temp, y: Std Dev')
     plot_scatter(press, data_rms, filename='diag_prs_rms', title='x: Pressure, y: RMS')
