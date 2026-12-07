@@ -73,7 +73,6 @@ def plot(df,
     plt.close()
 
 
-
 def wrapper(utctimeobjects, data):
      plot(
          df,
