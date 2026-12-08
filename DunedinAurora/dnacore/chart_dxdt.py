@@ -43,7 +43,7 @@ class Dxdt_datapoint:
         return utctime
 
     def printdata(self):
-        returnstring = str(self.posix2utc()) + "," + str(self.value) + "," + str(self.last10min_avg)
+        returnstring = str(self.posix2utc('%Y-%m-%d %H:%M:%S')) + "," + str(self.value) + "," + str(self.last10min_avg)
         return returnstring
 
 class DataPoint:
@@ -201,7 +201,7 @@ if __name__ == "__main__":
         # All other calculations are worked on data at 1 minute intervals,
         # incl calculation of K-index, etc.
 
-        nowfile = station + "_dxdt.csv"
+        nowfile = k.data_save_folder + os.sep + station + "_dxdt.csv"
         save_logfiles(nowfile, tempdata)
 
     print("Closing database and exiting")

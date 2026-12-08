@@ -54,7 +54,7 @@ def plot(hours, data, colours):
     ax.set_ylabel('UTC')
     ax.set_title('Dunedin Aurora - dH/dt')
     ax.set_xlim(0, maxaxis)
-    savefile = ".." + os.sep + "data" + os.sep + "spk_" + station + ".svg"
+    savefile = k.data_save_folder + os.sep + "spk_" + station + ".svg"
     fig.savefig(savefile)
     plt.close(fig)
 
