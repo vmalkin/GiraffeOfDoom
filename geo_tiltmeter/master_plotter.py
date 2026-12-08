@@ -153,13 +153,13 @@ if __name__ == "__main__":
         filename='seven_day.png'
     )
 
-    # # =========================================================
-    # # Test helicorder with traditional readout.
-    # print(f'*** Basic seismic.')
-    # plotter_helicord.wrapper(
-    #     utctimeobjects=utcobjects_1_day,
-    #     data=tilt
-    # )
+    # =========================================================
+    # Test helicorder with traditional readout.
+    print(f'*** Basic seismic.')
+    plotter_helicord.wrapper(
+        utctimeobjects=utcobjects_1_day,
+        data=tilt
+    )
 
     # =========================================================
     # Some stats on processing time.

@@ -237,11 +237,11 @@ if __name__ == '__main__':
 
     # =========================================================
     # Scatterplots
-    data_mean = spectrumdata1[1]
-    temp = spectrumdata1[2]
-    press = spectrumdata1[3]
-    data_rms = spectrumdata1[7]
-    data_stdev = spectrumdata1[8]
+    data_mean = spectrumdata7[1]
+    temp = spectrumdata7[2]
+    press = spectrumdata7[3]
+    data_rms = spectrumdata7[7]
+    data_stdev = spectrumdata7[8]
 
     plot_scatter(data_stdev, data_rms, filename='sctr_7_stdv_rms', title='x: Std Dev, y: RMS')
     plot_scatter(temp, data_mean, filename='sctr_7_temp_mean', title='x: Temperature, y: Mean')
