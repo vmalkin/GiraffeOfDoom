@@ -16,8 +16,8 @@ do
  python3 chart_spark_bz.py
  python3 DashboardManager.py
 
- # process data for Hi-res magnetographs for inside pages
- # python3 chart_dxdt.py
+#  process data for Hi-res magnetographs for inside pages
+  python3 chart_dxdt.py
 
  echo " "
  echo "Processing completed for this cycle. Waiting 300 seconds... "
