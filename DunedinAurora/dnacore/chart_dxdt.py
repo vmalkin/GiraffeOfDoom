@@ -37,13 +37,14 @@ class Dxdt_datapoint:
         self.value = value
         self.last10min_avg = 0
 
-    def posix2utc(posixtime, timeformat):
+    def posix2utc(self, posixtime, timeformat):
         # timeformat = '%Y-%m-%d %H:%M:%S'
         utctime = datetime.fromtimestamp(posixtime, tz=timezone.utc).strftime(timeformat)
         return utctime
 
     def printdata(self):
-        returnstring = str(self.posix2utc('%Y-%m-%d %H:%M:%S')) + "," + str(self.value) + "," + str(self.last10min_avg)
+        utctime = self.posix2utc(self.posixtime, '%Y-%m-%d %H:%M:%S')
+        returnstring = str(utctime + "," + str(self.value) + "," + str(self.last10min_avg))
         return returnstring
 
 class DataPoint:
@@ -198,11 +199,13 @@ if __name__ == "__main__":
         tempdata = calc_dxdt(tempdata)  # a tuple list
         tempdata = avg_last10mins(tempdata)
         #
-        # # All other calculations are worked on data at 1 minute intervals,
-        # # incl calculation of K-index, etc.
+        # for item in tempdata:
+        #     item.printdata()
+        # All other calculations are worked on data at 1 minute intervals,
+        # incl calculation of K-index, etc.
         #
         nowfile = k.data_save_folder + os.sep + station + "_dxdt.csv"
         save_logfiles(nowfile, tempdata)
-        print(tempdata[0])
+
     print("Closing database and exiting")
 
