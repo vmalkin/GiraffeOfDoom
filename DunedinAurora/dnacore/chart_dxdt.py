@@ -187,8 +187,6 @@ def avg_last10mins(tuplelist):
     return returnlist
 
 
-
-
 if __name__ == "__main__":
     # check_create_folders()
     for station in stations:
