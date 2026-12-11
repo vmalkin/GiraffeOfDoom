@@ -167,8 +167,8 @@ if __name__ == '__main__':
     start_time = int(end_time - interval_seconds)
     startfile = standard_stuff.posix2utc(start_time, '%Y-%m-%d') + '.csv'
 
-    # # TO manually override file selection, do this:
-    # startfile = '2026-11-24.csv'
+    # TO manually override file selection, do this:
+    # startfile = '2026-10-23.csv'
     # endfile = '2026-11-30.csv'
 
     # Get the list of logfiles

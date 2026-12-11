@@ -60,6 +60,7 @@ if __name__ == "__main__":
     temp = data_7_day[:, 2]
     press = data_7_day[:, 3]
     utcobjects = []
+    # Matplot libe needs UTC time OBJECTS
     for item in utctimes:
         utcobjects.append(standard_stuff.return_utc_timeobject(item))
 

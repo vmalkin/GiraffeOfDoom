@@ -2,22 +2,25 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import AutoMinorLocator
 import matplotlib.dates as mdates
 import standard_stuff
+import constants as k
 import time
 
 ink_colour = ["#7a3f16", "red", "blue", "#ffffff"]
 plotstyle = 'bmh'
 
 
-def plot(df,
-         utctimes,
-         data_std,
-         data_hf,
-         data_lf,
-         title,
+def plot(
+        utcobjects,
+         plotdata,
+         plottitle,
          savefile):
-
+    # Dynamically scale height of plot according to how many hours of data we have.
+    hourlength = 60 * 60 * k.datapersecond
+    # Row height in inches
+    rowheight = 1
+    rownum = (len(plotdata) / hourlength) + 1
     plt.style.use(plotstyle)
-    fig, ax = plt.subplots(3, layout="constrained", figsize=(16, 9), dpi=250)
+    fig, ax = plt.subplots(nrows=rownum, layout="constrained", figsize=(16, rowheight*rownum), dpi=250)
 
     # utcdates should be datetime objects, not POSIX floats
     ax[0].plot(utctimes, data, c=ink_colour[0], linewidth=1)
@@ -74,15 +77,12 @@ def plot(df,
 
 
 def wrapper(utctimeobjects, data):
+    plot(
+        utcobjects=utctimeobjects,
+        plotdata=data,
+        plottitle = "Helicord Data",
+        savefile = "helicord_data.png"
+    )
 
 
 
-     plot(
-         df,
-         utctimes,
-         data_std,
-         data_hf,
-         data_lf,
-         title,
-         savefile
-     )
