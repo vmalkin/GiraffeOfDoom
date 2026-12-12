@@ -8,7 +8,8 @@ import os
 
 ink_colour = ["#7a3f16", "red", "blue", "#ffffff"]
 plotstyle = 'bmh'
-df = "%b %d \n%Hhr"
+df = "%d - %H:%M"
+
 
 def plot(
         utcobjects,
@@ -19,15 +20,16 @@ def plot(
     hourlength = 60 * 60 * k.datapersecond
     # Row height in inches
     rowheight = 1
-    rownum = (len(plotdata) / hourlength) + 1
+    rownum = int((len(plotdata) / hourlength)) + 1
     plt.style.use(plotstyle)
     fig, ax = plt.subplots(nrows=rownum, layout="constrained", figsize=(16, rowheight*rownum), dpi=250)
 
     for i in range(0, rownum):
         startindex = i * hourlength
         endindex = startindex + hourlength
-        pltutc = utcobjects[startindex, endindex]
-        pltdta = plotdata[startindex, endindex]
+        print(startindex, endindex)
+        pltutc = utcobjects[startindex: endindex]
+        pltdta = plotdata[startindex: endindex]
 
         # utcdates should be datetime objects, not POSIX floats
         ax[i].plot(pltutc, pltdta, c=ink_colour[0], linewidth=1)
@@ -45,11 +47,13 @@ def plot(
     plt.xlabel("UTC Datetime.")
     fig.suptitle(plot_title)
     savefolder = k.dir_saves['images'] + os.sep + savefile
-    plt.savefig(savefile)
+    plt.savefig(savefolder)
     plt.close()
 
 
 def wrapper(utctimeobjects, data):
+    print(len(utctimeobjects), len(data))
+
     plot(
         utcobjects=utctimeobjects,
         plotdata=data,

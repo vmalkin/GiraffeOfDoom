@@ -159,7 +159,7 @@ if __name__ == "__main__":
     print(f'*** Basic seismic.')
     plotter_helicord.wrapper(
         utctimeobjects=utcobjects_1_day,
-        data=tilt
+        data=tilt_1_day
     )
 
     # =========================================================
