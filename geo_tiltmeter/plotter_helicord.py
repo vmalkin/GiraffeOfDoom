@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import AutoMinorLocator
 import matplotlib.dates as mdates
 import numpy as np
-from scipy.signal import sosfiltfilt, butter, sosfreqz, detrend
+from scipy.signal import detrend
 import standard_stuff
 import constants as k
 import time
@@ -20,16 +20,17 @@ def plot(
         plottitle,
         savefile):
     # Dynamically scale height of plot according to how many hours of data we have.
-    hourlength = 60 * 60 * k.datapersecond
+    choplength = 30 * 60 * k.datapersecond
     # Row height in inches
     rowheight = 1.5
-    rownum = int((len(plotdata) / hourlength)) + 1
+    rownum = int((len(plotdata) / choplength)) + 1
+
     plt.style.use(plotstyle)
-    fig, ax = plt.subplots(nrows=rownum, layout="constrained", figsize=(16, rowheight*rownum), dpi=250)
+    fig, ax = plt.subplots(nrows=rownum, layout="constrained", figsize=(20, rowheight*rownum), dpi=250)
 
     for i in range(0, rownum):
-        startindex = i * hourlength
-        endindex = startindex + hourlength
+        startindex = i * choplength
+        endindex = startindex + choplength
         pltutc = utcobjects[startindex: endindex]
         pltdta = plotdata[startindex: endindex]
 
@@ -44,6 +45,7 @@ def plot(
         # Minor ticks and grid
         ax[i].xaxis.set_minor_locator(AutoMinorLocator(5))
         ax[i].yaxis.set_minor_locator(AutoMinorLocator(1))
+        # print(f'{i+1} / {rownum} - {startindex} {endindex} {len(plotdata)}')
 
     plot_title = plottitle + " - " + standard_stuff.posix2utc(time.time(), '%Y-%m-%d %H:%M')
     plt.xlabel("UTC Datetime.")
@@ -55,48 +57,24 @@ def plot(
 
 def wrapper(utctimeobjects, data):
     # Convert data to dx/dt, as helicorder data is traditonally that
-    # dxdt = []
-    # for i in range(1, len(data)):
-    #     dd = data[i] - data[i-1]
-    #     dxdt.append(dd)
-    # utctimeobjects.pop(0)
+    dxdt = []
     data = np.asarray(data, dtype=np.float64)
-    data = detrend(data)
+    for i in range(1, len(data)):
+        dd = data[i] - data[i-1]
+        dxdt.append(dd)
+    utctimeobjects.pop(0)
+
+    halfwindow = k.datapersecond * 30
+    filtered_sig = standard_stuff.filter_average(dxdt, halfwindow)
+    utctimeobjects = utctimeobjects[halfwindow:-halfwindow]
+    filtered_sig = standard_stuff.filter_average(filtered_sig, halfwindow)
+    utctimeobjects = utctimeobjects[halfwindow:-halfwindow]
 
     plot(
         utcobjects=utctimeobjects,
-        plotdata=data,
-        ylimits=[-50, 50],
-        plottitle = "Helicord Data",
-        savefile = "helicord_data.png"
+        plotdata=filtered_sig,
+        ylimits=[-0.006, 0.006],
+        plottitle = "Helicord Low Frequency Filtered",
+        savefile = "helicord_LF.png"
     )
-
-    # # Plot LF data
-    # low_cut = 10**-6  # Lower cutoff frequency
-    # high_cut = 10**-0.5  # Upper cutoff frequency
-    # order = 4
-    # fs = k.datapersecond
-    # # Nyquist freq and normalise cutoffs
-    # nyq = 0.5 * fs
-    # low = low_cut / nyq
-    # high = high_cut / nyq
-    # sos = butter(order, [low, high], analog=False, btype="band", output='sos')
-    # filtered_sig = sosfiltfilt(sos, data)
-    # plot(
-    #     utcobjects=utctimeobjects,
-    #     plotdata=filtered_sig,
-    #     ylimits=[-50, 50],
-    #     plottitle = "Helicord Low Frequency Filtered",
-    #     savefile = "helicord_LF.png"
-    # )
-    # halfwindow = k.datapersecond * 60
-    # filtered_sig = standard_stuff.filter_average(dxdt, halfwindow)
-    # utctimeobjects = utctimeobjects[halfwindow:-halfwindow]
-    # plot(
-    #     utcobjects=utctimeobjects,
-    #     plotdata=filtered_sig,
-    #     ylimits=[-0.5, 0.5],
-    #     plottitle = "Helicord Low Frequency Filtered",
-    #     savefile = "helicord_LF.png"
-    # )
 
