@@ -20,7 +20,7 @@ def plot(
         plottitle,
         savefile):
     # Dynamically scale height of plot according to how many hours of data we have.
-    choplength = 30 * 60 * k.datapersecond
+    choplength = 15 * 60 * k.datapersecond
     # Row height in inches
     rowheight = 1.5
     rownum = int((len(plotdata) / choplength)) + 1
