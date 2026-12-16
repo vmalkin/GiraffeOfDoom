@@ -74,7 +74,7 @@ if __name__ == '__main__':
     # Decide on time interval we are plotting for. We can split off smaller intervals based on a larger list
     # Parse logfile directory for file names that fit our interval
     # The Master List is no more than the last 7 days of data.
-    duration_seconds = 86400 * 1
+    duration_seconds = 86400 * 7
     end_time = int(time.time())
     endfile = standard_stuff.posix2utc(end_time, '%Y-%m-%d') + '.csv'
     start_time = int(end_time - duration_seconds)

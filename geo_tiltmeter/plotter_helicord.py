@@ -57,23 +57,29 @@ def plot(
 
 def wrapper(utctimeobjects, data):
     # Convert data to dx/dt, as helicorder data is traditonally that
-    dxdt = []
-    data = np.asarray(data, dtype=np.float64)
-    for i in range(1, len(data)):
-        dd = data[i] - data[i-1]
-        dxdt.append(dd)
-    utctimeobjects.pop(0)
+    # dxdt = []
+    # data = np.asarray(data, dtype=np.float64)
+    # for i in range(1, len(data)):
+    #     dd = data[i] - data[i-1]
+    #     dxdt.append(dd)
+    # utctimeobjects.pop(0)
+    # data2 = data.copy()
 
-    halfwindow = k.datapersecond * 30
-    filtered_sig = standard_stuff.filter_average(dxdt, halfwindow)
+    halfwindow = k.datapersecond * 5
+    filtered_sig = standard_stuff.filter_average(data, halfwindow)
     utctimeobjects = utctimeobjects[halfwindow:-halfwindow]
+    # data2 = data2[halfwindow:-halfwindow]
     filtered_sig = standard_stuff.filter_average(filtered_sig, halfwindow)
     utctimeobjects = utctimeobjects[halfwindow:-halfwindow]
+    # data2 = data2[halfwindow:-halfwindow]
+    # data2 = np.delete(data2, 0, 0)
 
+    # print(f'{len(data)} {len(data2)} {len(utctimeobjects)} {len(filtered_sig)}')
+    plotdata = filtered_sig
     plot(
         utcobjects=utctimeobjects,
-        plotdata=filtered_sig,
-        ylimits=[-0.006, 0.006],
+        plotdata=plotdata,
+        ylimits=[None, None],
         plottitle = "Helicord Low Frequency Filtered",
         savefile = "helicord_LF.png"
     )

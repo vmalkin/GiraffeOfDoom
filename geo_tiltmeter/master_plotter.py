@@ -66,93 +66,93 @@ if __name__ == "__main__":
 
     tilt_1_day = tilt[-86400*k.datapersecond:]
     utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
-    # =========================================================
-    # Create Spectrogram
-    print(f'*** Spectrograms')
-    plotter_spectrum_quick.wrapper(
-        utc=utcobjects,
-        data=tilt,
-        fs=k.datapersecond,
-        nfft=8192,
-        fmin=10 ** -3,
-        fmax=5 * 10 ** 0,
-        title="7 Day Spectrum",
-        savefile="spec_7_day.png"
-    )
-    plotter_spectrum_quick.wrapper(
-        utc=utcobjects_1_day,
-        data=tilt_1_day,
-        fs=k.datapersecond,
-        nfft=8192,
-        fmin=10 ** -3,
-        fmax=5 * 10 ** 0,
-        title="One Day Spectrum",
-        savefile="spec_1_day.png"
-    )
-
-    # =========================================================
-    # One Day Plotter
-    print(f'*** One-day plot.')
-    binarray = class_aggregator.basic_aggregated_list(data_7_day[-86400*k.datapersecond:], 30, 60)
-    utctimes = []
-    data = []
-    temperature = []
-    pressure = []
-    for item in binarray:
-        dd = item.get_data_avg(item.data_seismo)
-        tt = item.get_data_avg(item.data_temperature)
-        pp = item.get_data_avg(item.data_pressure)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        temperature.append(tt)
-        pressure.append(pp)
-        utctimes.append(to)
-    deltapressure = []
-    for i in range(1, len(pressure)):
-        d = pressure[i] - pressure[i - 1]
-        deltapressure.append(d)
-    deltapressure.append(d)
-    plotter_current_day.wrapper(
-        utctimes=utctimes,
-        data=data,
-        temperature=temperature,
-        pressure=pressure,
-        deltapressure=deltapressure,
-        title='One Day Plot',
-        filename='one_day.png'
-    )
+    # # =========================================================
+    # # Create Spectrogram
+    # print(f'*** Spectrograms')
+    # plotter_spectrum_quick.wrapper(
+    #     utc=utcobjects,
+    #     data=tilt,
+    #     fs=k.datapersecond,
+    #     nfft=8192,
+    #     fmin=10 ** -3,
+    #     fmax=5 * 10 ** 0,
+    #     title="7 Day Spectrum",
+    #     savefile="spec_7_day.png"
+    # )
+    # plotter_spectrum_quick.wrapper(
+    #     utc=utcobjects_1_day,
+    #     data=tilt_1_day,
+    #     fs=k.datapersecond,
+    #     nfft=8192,
+    #     fmin=10 ** -3,
+    #     fmax=5 * 10 ** 0,
+    #     title="One Day Spectrum",
+    #     savefile="spec_1_day.png"
+    # )
     #
-    # =========================================================
-    # Seven Day Plotter
-    print(f'*** Seven-day plot.')
-    binarray = class_aggregator.basic_aggregated_list(data_7_day, 30, 60)
-    utctimes = []
-    data = []
-    temperature = []
-    pressure = []
-    for item in binarray:
-        dd = item.get_data_avg(item.data_seismo)
-        tt = item.get_data_avg(item.data_temperature)
-        pp = item.get_data_avg(item.data_pressure)
-        to = item.return_utc_timeobject(item.get_avg_posix())
-        data.append(dd)
-        temperature.append(tt)
-        pressure.append(pp)
-        utctimes.append(to)
-    deltapressure = []
-    for i in range(1, len(pressure)):
-        d = pressure[i] - pressure[i - 1]
-        deltapressure.append(d)
-    deltapressure.append(d)
-    plotter_current_day.wrapper(
-        utctimes=utctimes,
-        data=data,
-        temperature=temperature,
-        pressure=pressure,
-        deltapressure=deltapressure,
-        title='Seven Day Plot',
-        filename='seven_day.png'
-    )
+    # # =========================================================
+    # # One Day Plotter
+    # print(f'*** One-day plot.')
+    # binarray = class_aggregator.basic_aggregated_list(data_7_day[-86400*k.datapersecond:], 30, 60)
+    # utctimes = []
+    # data = []
+    # temperature = []
+    # pressure = []
+    # for item in binarray:
+    #     dd = item.get_data_avg(item.data_seismo)
+    #     tt = item.get_data_avg(item.data_temperature)
+    #     pp = item.get_data_avg(item.data_pressure)
+    #     to = item.return_utc_timeobject(item.get_avg_posix())
+    #     data.append(dd)
+    #     temperature.append(tt)
+    #     pressure.append(pp)
+    #     utctimes.append(to)
+    # deltapressure = []
+    # for i in range(1, len(pressure)):
+    #     d = pressure[i] - pressure[i - 1]
+    #     deltapressure.append(d)
+    # deltapressure.append(d)
+    # plotter_current_day.wrapper(
+    #     utctimes=utctimes,
+    #     data=data,
+    #     temperature=temperature,
+    #     pressure=pressure,
+    #     deltapressure=deltapressure,
+    #     title='One Day Plot',
+    #     filename='one_day.png'
+    # )
+    # #
+    # # =========================================================
+    # # Seven Day Plotter
+    # print(f'*** Seven-day plot.')
+    # binarray = class_aggregator.basic_aggregated_list(data_7_day, 30, 60)
+    # utctimes = []
+    # data = []
+    # temperature = []
+    # pressure = []
+    # for item in binarray:
+    #     dd = item.get_data_avg(item.data_seismo)
+    #     tt = item.get_data_avg(item.data_temperature)
+    #     pp = item.get_data_avg(item.data_pressure)
+    #     to = item.return_utc_timeobject(item.get_avg_posix())
+    #     data.append(dd)
+    #     temperature.append(tt)
+    #     pressure.append(pp)
+    #     utctimes.append(to)
+    # deltapressure = []
+    # for i in range(1, len(pressure)):
+    #     d = pressure[i] - pressure[i - 1]
+    #     deltapressure.append(d)
+    # deltapressure.append(d)
+    # plotter_current_day.wrapper(
+    #     utctimes=utctimes,
+    #     data=data,
+    #     temperature=temperature,
+    #     pressure=pressure,
+    #     deltapressure=deltapressure,
+    #     title='Seven Day Plot',
+    #     filename='seven_day.png'
+    # )
 
     # =========================================================
     # Test helicorder with traditional readout.
