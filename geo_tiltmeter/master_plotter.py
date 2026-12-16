@@ -66,30 +66,30 @@ if __name__ == "__main__":
 
     tilt_1_day = tilt[-86400*k.datapersecond:]
     utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
-    # # =========================================================
-    # # Create Spectrogram
-    # print(f'*** Spectrograms')
-    # plotter_spectrum_quick.wrapper(
-    #     utc=utcobjects,
-    #     data=tilt,
-    #     fs=k.datapersecond,
-    #     nfft=8192,
-    #     fmin=10 ** -3,
-    #     fmax=5 * 10 ** 0,
-    #     title="7 Day Spectrum",
-    #     savefile="spec_7_day.png"
-    # )
-    # plotter_spectrum_quick.wrapper(
-    #     utc=utcobjects_1_day,
-    #     data=tilt_1_day,
-    #     fs=k.datapersecond,
-    #     nfft=8192,
-    #     fmin=10 ** -3,
-    #     fmax=5 * 10 ** 0,
-    #     title="One Day Spectrum",
-    #     savefile="spec_1_day.png"
-    # )
-    #
+    # =========================================================
+    # Create Spectrogram
+    print(f'*** Spectrograms')
+    plotter_spectrum_quick.wrapper(
+        utc=utcobjects,
+        data=tilt,
+        fs=k.datapersecond,
+        nfft=8192,
+        fmin=10 ** -3,
+        fmax=5 * 10 ** 0,
+        title="7 Day Spectrum",
+        savefile="spec_7_day.png"
+    )
+    plotter_spectrum_quick.wrapper(
+        utc=utcobjects_1_day,
+        data=tilt_1_day,
+        fs=k.datapersecond,
+        nfft=8192,
+        fmin=10 ** -3,
+        fmax=5 * 10 ** 0,
+        title="One Day Spectrum",
+        savefile="spec_1_day.png"
+    )
+
     # # =========================================================
     # # One Day Plotter
     # print(f'*** One-day plot.')
