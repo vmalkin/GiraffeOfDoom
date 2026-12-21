@@ -2,7 +2,6 @@ import standard_stuff
 import plotter_spectrum_quick
 import plotter_helicord
 import plotter_current_day
-import plotter_filtered
 import time
 import class_aggregator
 import os
