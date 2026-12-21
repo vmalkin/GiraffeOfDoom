@@ -57,13 +57,13 @@ def plot(
 
 def wrapper(utctimeobjects, data):
     # Convert data to dx/dt, as helicorder data is traditonally that
-    # dxdt = []
-    # data = np.asarray(data, dtype=np.float64)
-    # for i in range(1, len(data)):
-    #     dd = data[i] - data[i-1]
-    #     dxdt.append(dd)
-    # utctimeobjects.pop(0)
-    # data2 = data.copy()
+    dxdt = []
+    data = np.asarray(data, dtype=np.float64)
+    for i in range(1, len(data)):
+        dd = data[i] - data[i-1]
+        dxdt.append(dd)
+    utctimeobjects.pop(0)
+    data2 = data.copy()
 
     halfwindow = k.datapersecond * 5
     filtered_sig = standard_stuff.filter_average(data, halfwindow)

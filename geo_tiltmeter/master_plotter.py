@@ -2,6 +2,7 @@ import standard_stuff
 import plotter_spectrum_quick
 import plotter_helicord
 import plotter_current_day
+import plotter_filtered
 import time
 import class_aggregator
 import os
@@ -19,7 +20,7 @@ if __name__ == "__main__":
     startfile = standard_stuff.posix2utc(start_time, '%Y-%m-%d') + '.csv'
 
     # # TO manually override file selection, do this:
-    # startfile = '2026-11-24.csv'
+    # startfile = '2026-10-23.csv'
     # endfile = '2026-11-30.csv'
 
     # Get the list of logfiles
@@ -66,6 +67,7 @@ if __name__ == "__main__":
 
     tilt_1_day = tilt[-86400*k.datapersecond:]
     utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
+
     # =========================================================
     # Create Spectrogram
     print(f'*** Spectrograms')
@@ -73,9 +75,11 @@ if __name__ == "__main__":
         utc=utcobjects,
         data=tilt,
         fs=k.datapersecond,
-        nfft=8192,
-        fmin=10 ** -3,
-        fmax=5 * 10 ** 0,
+        nfft=1024*64,
+        fmin=10 ** -5,
+        fmax=1.5 * 10 ** 0,
+        vmin=-7,
+        vmax=45,
         title="7 Day Spectrum",
         savefile="spec_7_day.png"
     )
@@ -83,9 +87,12 @@ if __name__ == "__main__":
         utc=utcobjects_1_day,
         data=tilt_1_day,
         fs=k.datapersecond,
-        nfft=8192,
+        # nfft=8192,
+        nfft=1024*6,
         fmin=10 ** -3,
         fmax=5 * 10 ** 0,
+        vmin=-7,
+        vmax=22,
         title="One Day Spectrum",
         savefile="spec_1_day.png"
     )
@@ -155,12 +162,22 @@ if __name__ == "__main__":
     # )
 
     # =========================================================
-    # Test helicorder with traditional readout.
-    print(f'*** Helicorder Low Frequency Plot.')
-    plotter_helicord.wrapper(
-        utctimeobjects=utcobjects_1_day,
-        data=tilt_1_day
+    # Plot filtered data based on frequency.
+    print(f'*** Filtered Line Plots.')
+    plotter_filtered.wrapper(
+        utctimes=utcobjects_1_day,
+        data=tilt_1_day,
+        title='Filtered Line Plot',
+        filename='filtered.png'
     )
+
+    # # =========================================================
+    # # Test helicorder with traditional readout.
+    # print(f'*** Helicorder Low Frequency Plot.')
+    # plotter_helicord.wrapper(
+    #     utctimeobjects=utcobjects_1_day,
+    #     data=tilt_1_day
+    # )
 
     # =========================================================
     # Some stats on processing time.

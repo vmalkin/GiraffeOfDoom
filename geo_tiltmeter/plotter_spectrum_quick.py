@@ -127,6 +127,22 @@ def plot_spectrum_scipy(
             bbox=dict(boxstyle="RArrow", fc="1", ec=clr)
         )
 
+    frqcnv = [
+        [10 ** 0, '1s', 'orange'],
+        [10 ** -1, '10s', 'orange'],
+        [10 ** -2, '100s', 'orange'],
+        [10 ** -3, '16m', 'orange'],
+        [10 ** -4, '2.7hr', 'orange'],
+        [10 ** -5, '27hr', 'orange'],
+    ]
+    for freq, text, clr in frqcnv:
+        ax_spec.annotate(
+            text,
+            xy=(t_dt[0], freq),
+            fontsize=8,
+            bbox=dict(boxstyle="Round", fc="1", ec=clr)
+        )
+
     # --- Time axis formatting ---
     ax_spec.xaxis.set_major_formatter(mdates.DateFormatter(datetimeformat))
     fig.autofmt_xdate()
@@ -137,7 +153,7 @@ def plot_spectrum_scipy(
     plt.close(fig)
 
 
-def wrapper(utc, data, fs, nfft, fmin, fmax, title, savefile):
+def wrapper(utc, data, fs, nfft, fmin, fmax, vmin, vmax, title, savefile):
     #  spectrographic analysis and filtering improved with ChatGPT
     data = detrend(data, type='linear')
     title = title
@@ -152,8 +168,8 @@ def wrapper(utc, data, fs, nfft, fmin, fmax, title, savefile):
         overlap_frac=0.75,
         fmin=fmin,
         fmax=fmax,
-        vmin = -7,
-        vmax = 22,
+        vmin = vmin,
+        vmax = vmax,
         datetimeformat="%m %d\n%H:%M",
         title=title,
         savefile=savefile,
