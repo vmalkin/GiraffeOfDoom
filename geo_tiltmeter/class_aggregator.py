@@ -78,7 +78,7 @@ def basic_aggregated_list(data, halfwindowseconds, stepseconds):
     temp_data = data[:, 2]
     pressure_data = data[:, 3]
     # # detrend the seismic data
-    seis_data = detrend(seis_data, type='linear')
+    # seis_data = detrend(seis_data, type='linear')
 
     # Create an array of bins based on posix dates.
     print(f'... create aggregated array.')
