@@ -124,7 +124,7 @@ if __name__ == "__main__":
         temperature=temperature,
         pressure=pressure,
         deltapressure=deltapressure,
-        title='One Day Plot',
+        title='One Day Plot. Decimated to 1 minute bins.',
         filename='one_day.png'
     )
     #
@@ -156,7 +156,7 @@ if __name__ == "__main__":
         temperature=temperature,
         pressure=pressure,
         deltapressure=deltapressure,
-        title='Seven Day Plot',
+        title='Seven Day Plot. Decimated to 1 minute bins.',
         filename='seven_day.png'
     )
 
