@@ -178,8 +178,8 @@ if __name__ == "__main__":
     plotter_stalta.wrapper(
         utctimeobjects=utcobjects_1_day,
         data=tilt_1_day,
-        sta_window_seconds=1,
-        lta_window_seconds=10
+        sta_window_seconds=5,
+        lta_window_seconds=30
     )
 
     # =========================================================
