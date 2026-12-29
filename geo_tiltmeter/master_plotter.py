@@ -54,16 +54,20 @@ if __name__ == "__main__":
             print(f'{item} is purged.')
         else:
             data_7_day.append(item)
+
+    # Split out the recorded temp, pressure and tilt data using numpy
     data_7_day = np.array(data_7_day)
     utctimes = data_7_day[:, 0]
     tilt = data_7_day[:, 1]
     temp = data_7_day[:, 2]
     press = data_7_day[:, 3]
     utcobjects = []
+
     # Matplot libe needs UTC time OBJECTS
     for item in utctimes:
         utcobjects.append(standard_stuff.return_utc_timeobject(item))
 
+    # Create data for one day
     tilt_1_day = tilt[-86400*k.datapersecond:]
     utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
 
