@@ -1,7 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from contourpy.util import data
 from scipy.signal import find_peaks
-from scipy.interpolate import CubicSpline
+# from scipy.interpolate import CubicSpline
+from scipy.interpolate import make_interp_spline
 import constants as k
 import os
 import time
@@ -18,22 +20,28 @@ def calculate_imf(data):
 # Find local maxima and minima
     x = np.arange(0, len(data), 1)
     data = np.asarray(data, np.float32)
+    # Return indices of where max and min values are
     max_idx, _ = find_peaks(data)
     min_idx, _ = find_peaks(-data)
 
-    # # Include endpoints so the splines cover the full x-range
-    # max_idx = np.unique(np.r_[0, max_idx, len(y) - 1])
-    # min_idx = np.unique(np.r_[0, min_idx, len(y) - 1])
+    # Include endpoints so the splines cover the full x-range
+    max_idx = np.unique(np.r_[0, max_idx, len(data) - 1])
+    min_idx = np.unique(np.r_[0, min_idx, len(data) - 1])
 
-    # Fit splines through the extrema
-    upper_spline = CubicSpline(x[max_idx], data[max_idx], bc_type='natural')
-    lower_spline = CubicSpline(x[min_idx], data[min_idx], bc_type='natural')
+    print(len(data[max_idx]), len(data[min_idx]))
 
-    # Evaluate envelopes
-    upper = upper_spline(x)
-    lower = lower_spline(x)
-    imf = (upper - lower) / 2
-    return x, upper, lower, imf
+    # # Fit splines through the extrema
+    # # upper_spline = CubicSpline(x[max_idx], data[max_idx], bc_type='natural')
+    # # lower_spline = CubicSpline(x[min_idx], data[min_idx], bc_type='natural')
+    # upper_spline = make_interp_spline(x, data[max_idx], k=3)
+    # lower_spline = make_interp_spline(x, data[min_idx], k=3)
+    #
+    # # Evaluate envelopes
+    # upper = upper_spline(x)
+    # lower = lower_spline(x)
+    # signalmean = (upper - lower) / 2.0
+    # imf = data - signalmean
+    # return x, upper, lower, imf
 
 
 
@@ -96,17 +104,20 @@ if __name__ == "__main__":
         utcobjects.append(standard_stuff.return_utc_timeobject(item))
 
     # Create data for one day
-    tilt_1_day = tilt[-86400*k.datapersecond:]
-    utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
+    # tilt_1_day = tilt[-86400*k.datapersecond:]
+    # utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
+    tilt_1_day = tilt[-(10) * k.datapersecond:]
+    datatoprocess = tilt_1_day.copy()
 
+    # The Sifting process
     for i in range(0, 10):
-        print(f'IMF No{i}')
-        x, upper, lower, imf = calculate_imf(tilt_1_day)
-        # Plot
-        fig, ax = plt.subplots(nrows=1, ncols=1, layout="constrained",figsize=(100, 8), dpi=250)
-        ax.plot(x, imf, label="Curve")
-        # ax.plot(x, upper, "--", label="Upper envelope")
-        # ax.plot(x, lower, "--", label="Lower envelope")
-        savefile = k.dir_saves['images'] + os.sep + f'imf{i}.png'
-        plt.savefig(savefile)
-        tilt_1_day = imf
+        print(f'IMF No {i}')
+        x, upper, lower, imf = calculate_imf(datatoprocess)
+        # # Plot
+        # fig, ax = plt.subplots(nrows=1, ncols=1, layout="constrained",figsize=(20, 8), dpi=250)
+        # ax.plot(x, upper, color="green")
+        # ax.plot(x, datatoprocess, color="black")
+        # ax.plot(x, lower, color="red")
+        # savefile = k.dir_saves['images'] + os.sep + f'imf{i}.png'
+        # plt.savefig(savefile)
+        datatoprocess = imf
