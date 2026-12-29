@@ -1,6 +1,6 @@
 import standard_stuff
 import plotter_spectrum_quick
-import plotter_helicord
+import plotter_stalta
 import plotter_current_day
 import time
 import class_aggregator
@@ -171,6 +171,16 @@ if __name__ == "__main__":
     #     utctimeobjects=utcobjects_1_day,
     #     data=tilt_1_day
     # )
+
+    # =========================================================
+    # STA / LTA plots
+    print(f'*** STA/LTA')
+    plotter_stalta.wrapper(
+        utctimeobjects=utcobjects_1_day,
+        data=tilt_1_day,
+        sta_window_seconds=1,
+        lta_window_seconds=10
+    )
 
     # =========================================================
     # Some stats on processing time.
