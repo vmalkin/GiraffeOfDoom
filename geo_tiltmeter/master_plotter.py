@@ -178,8 +178,26 @@ if __name__ == "__main__":
     plotter_stalta.wrapper(
         utctimeobjects=utcobjects_1_day,
         data=tilt_1_day,
+        sta_window_seconds=2,
+        lta_window_seconds=10,
+        inkcolour="green",
+        filename='stalta_hi.png'
+    )
+    plotter_stalta.wrapper(
+        utctimeobjects=utcobjects_1_day,
+        data=tilt_1_day,
         sta_window_seconds=5,
-        lta_window_seconds=30
+        lta_window_seconds=30,
+        inkcolour="black",
+        filename='stalta_med.png'
+    )
+    plotter_stalta.wrapper(
+        utctimeobjects=utcobjects_1_day,
+        data=tilt_1_day,
+        sta_window_seconds=10,
+        lta_window_seconds=60,
+        inkcolour="brown",
+        filename='stalta_low.png'
     )
 
     # =========================================================
