@@ -78,11 +78,11 @@ if __name__ == "__main__":
         utc=utcobjects,
         data=tilt,
         fs=k.datapersecond,
-        nfft=1024*64,
-        fmin=10 ** -4,
-        fmax=1.5 * 10 ** 0,
+        nfft=1024*6,
+        fmin=10 ** -3,
+        fmax=5 * 10 ** 0,
         vmin=-7,
-        vmax=45,
+        vmax=22,
         title="7 Day Spectrum",
         savefile="spec_7_day.png"
     )
