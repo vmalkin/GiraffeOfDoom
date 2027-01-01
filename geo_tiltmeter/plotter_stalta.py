@@ -58,7 +58,7 @@ def wrapper(
         lta = np.mean(data[i-lta_halfwindow: i + lta_halfwindow])
         # We want to catch potential DIV/0 errors. Well set the saved value to zero if that's the case.
         if lta != 0:
-            dd = sta / lta
+            dd = (sta / lta)
             stalta.append(dd)
         else:
             stalta.append(0)

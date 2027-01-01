@@ -189,30 +189,21 @@ if __name__ == "__main__":
     # =========================================================
     # STA / LTA plots
     print(f'*** STA/LTA')
-    plotter_stalta.wrapper(
-        utctimeobjects=data_1_utcobjects,
-        data=data_1_tilt,
-        sta_window_seconds=2,
-        lta_window_seconds=30,
-        inkcolour="green",
-        filename='stalta_hi.png'
-    )
-    plotter_stalta.wrapper(
-        utctimeobjects=data_1_utcobjects,
-        data=data_1_tilt,
-        sta_window_seconds=5,
-        lta_window_seconds=30,
-        inkcolour="black",
-        filename='stalta_med.png'
-    )
-    plotter_stalta.wrapper(
-        utctimeobjects=data_1_utcobjects,
-        data=data_1_tilt,
-        sta_window_seconds=10,
-        lta_window_seconds=60,
-        inkcolour="brown",
-        filename='stalta_low.png'
-    )
+    stas = [1, 20, 40]
+    ltas = [10, 60, 60]
+    inks = ['#013470', '#014f9b', '#016ac5', '#314026', '#526a40', '#739559']
+    files = ['stalta_01.png','stalta_02.png','stalta_03.png','stalta_04.png','stalta_05.png', 'stalta_06.png']
+
+    for i in range(0, len(stas)):
+        plotter_stalta.wrapper(
+            utctimeobjects=data_1_utcobjects,
+            data=data_1_tilt,
+            sta_window_seconds=stas[i],
+            lta_window_seconds=ltas[i],
+            inkcolour=inks[i],
+            filename=files[i]
+        )
+
 
     # =========================================================
     # Some stats on processing time.
