@@ -115,8 +115,7 @@ def plot_spectrum_scipy(
     cbar.set_label("Power spectral density (dB/Hz)")
 
     annotations = [
-        [10 ** -1.23044892137827, '1pr uSm', 'green'],
-        [10 ** -0.698970004336019, '2nd uSm', 'green'],
+        [10 ** -0.698970004336019, 'Microseisms', 'green'],
         [10 ** -0.25, 'Pendulum natural period', 'green']
     ]
     for freq, text, clr in annotations:
