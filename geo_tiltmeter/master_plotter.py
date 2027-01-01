@@ -75,6 +75,20 @@ if __name__ == "__main__":
     # Create Spectrogram
     print(f'*** Spectrograms')
     plotter_spectrum_quick.wrapper(
+        utc=utcobjects_1_day,
+        data=tilt_1_day,
+        fs=k.datapersecond,
+        # nfft=8192,
+        nfft=1024*4,
+        fmin=10 ** -3,
+        fmax=5 * 10 ** 0,
+        vmin=-7,
+        vmax=22,
+        title="One Day Spectrum",
+        savefile="spec_1_day.png"
+    )
+
+    plotter_spectrum_quick.wrapper(
         utc=utcobjects,
         data=tilt,
         fs=k.datapersecond,
@@ -85,19 +99,6 @@ if __name__ == "__main__":
         vmax=22,
         title="7 Day Spectrum",
         savefile="spec_7_day.png"
-    )
-    plotter_spectrum_quick.wrapper(
-        utc=utcobjects_1_day,
-        data=tilt_1_day,
-        fs=k.datapersecond,
-        # nfft=8192,
-        nfft=1024*6,
-        fmin=10 ** -3,
-        fmax=5 * 10 ** 0,
-        vmin=-7,
-        vmax=22,
-        title="One Day Spectrum",
-        savefile="spec_1_day.png"
     )
 
     # =========================================================
