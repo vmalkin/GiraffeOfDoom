@@ -55,6 +55,7 @@ if __name__ == "__main__":
         else:
             data_7_day.append(item)
 
+    # =============================================================================
     # Split out the SEVEN DAY recorded temp
     data_7_day = np.array(data_7_day)
     data_7_utctimes = data_7_day[:, 0]
@@ -65,7 +66,6 @@ if __name__ == "__main__":
     data_7_utcobjects = []
     for item in data_7_utctimes:
         data_7_utcobjects.append(standard_stuff.return_utc_timeobject(item))
-
 
     # Split out the ONE DAY recorded temp
     data_1_day = data_7_day[-86400 * k.datapersecond:]
@@ -116,7 +116,7 @@ if __name__ == "__main__":
     half_window = 30
     step = half_window * 2
     binarray = class_aggregator.basic_aggregated_list(
-        data=data_1_tilt,
+        data=data_1_day,
         halfwindowseconds=half_window,
         stepseconds=step)
 
@@ -144,7 +144,7 @@ if __name__ == "__main__":
         temperature=temperature,
         pressure=pressure,
         deltapressure=deltapressure,
-        title='One Day Plot. Original data decimated to 1 minute bins.',
+        title=f'One Day Plot. Original data decimated to {half_window * 2} second bins.',
         filename='one_day.png'
     )
     #
@@ -154,7 +154,7 @@ if __name__ == "__main__":
     half_window = 30 * 5
     step = half_window * 2
     binarray = class_aggregator.basic_aggregated_list(
-        data=data_7_tilt,
+        data=data_7_day,
         halfwindowseconds=half_window,
         stepseconds=step)
 
@@ -182,17 +182,9 @@ if __name__ == "__main__":
         temperature=temperature,
         pressure=pressure,
         deltapressure=deltapressure,
-        title='Seven Day Plot. Decimated to 1 minute bins.',
+        title=f'Seven Day Plot. Original data decimated to {half_window * 2} second bins.',
         filename='seven_day.png'
     )
-
-    # # =========================================================
-    # # Test helicorder with traditional readout.
-    # print(f'*** Helicorder Low Frequency Plot.')
-    # plotter_helicord.wrapper(
-    #     utctimeobjects=utcobjects_1_day,
-    #     data=tilt_1_day
-    # )
 
     # =========================================================
     # STA / LTA plots
