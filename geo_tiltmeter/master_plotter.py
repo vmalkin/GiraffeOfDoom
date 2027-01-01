@@ -55,28 +55,37 @@ if __name__ == "__main__":
         else:
             data_7_day.append(item)
 
-    # Split out the recorded temp, pressure and tilt data using numpy
+    # Split out the SEVEN DAY recorded temp
     data_7_day = np.array(data_7_day)
-    utctimes = data_7_day[:, 0]
-    tilt = data_7_day[:, 1]
-    temp = data_7_day[:, 2]
-    press = data_7_day[:, 3]
-    utcobjects = []
+    data_7_utctimes = data_7_day[:, 0]
 
-    # Matplot libe needs UTC time OBJECTS
-    for item in utctimes:
-        utcobjects.append(standard_stuff.return_utc_timeobject(item))
+    data_7_tilt = data_7_day[:, 1]
+    data_7_temp = data_7_day[:, 2]
+    data_7_press = data_7_day[:, 3]
+    data_7_utcobjects = []
+    for item in data_7_utctimes:
+        data_7_utcobjects.append(standard_stuff.return_utc_timeobject(item))
 
-    # Create data for one day
-    tilt_1_day = tilt[-86400*k.datapersecond:]
-    utcobjects_1_day = utcobjects[-86400*k.datapersecond:]
+
+    # Split out the ONE DAY recorded temp
+    data_1_day = data_7_day[-86400 * k.datapersecond:]
+    data_1_day = np.array(data_1_day)
+
+    data_1_utctimes = data_7_day[:, 0]
+    data_1_tilt = data_7_day[:, 1]
+    data_1_temp = data_7_day[:, 2]
+    data_1_press = data_7_day[:, 3]
+    data_1_utcobjects = []
+    for item in data_1_utctimes:
+        data_1_utcobjects.append(standard_stuff.return_utc_timeobject(item))
+
 
     # =========================================================
     # Create Spectrogram
     print(f'*** Spectrograms')
     plotter_spectrum_quick.wrapper(
-        utc=utcobjects_1_day,
-        data=tilt_1_day,
+        utc=data_1_utcobjects,
+        data=data_1_tilt,
         fs=k.datapersecond,
         # nfft=8192,
         nfft=1024*4,
@@ -89,8 +98,8 @@ if __name__ == "__main__":
     )
 
     plotter_spectrum_quick.wrapper(
-        utc=utcobjects,
-        data=tilt,
+        utc=data_7_utcobjects,
+        data=data_7_tilt,
         fs=k.datapersecond,
         nfft=1024*6,
         fmin=10 ** -3,
@@ -104,7 +113,13 @@ if __name__ == "__main__":
     # =========================================================
     # One Day Plotter
     print(f'*** One-day plot.')
-    binarray = class_aggregator.basic_aggregated_list(data_7_day[-86400*k.datapersecond:], 30, 60)
+    half_window = 30
+    step = half_window * 2
+    binarray = class_aggregator.basic_aggregated_list(
+        data=data_1_tilt,
+        halfwindowseconds=half_window,
+        stepseconds=step)
+
     utctimes = []
     data = []
     temperature = []
@@ -129,14 +144,20 @@ if __name__ == "__main__":
         temperature=temperature,
         pressure=pressure,
         deltapressure=deltapressure,
-        title='One Day Plot. Decimated to 1 minute bins.',
+        title='One Day Plot. Original data decimated to 1 minute bins.',
         filename='one_day.png'
     )
     #
     # =========================================================
     # Seven Day Plotter
     print(f'*** Seven-day plot.')
-    binarray = class_aggregator.basic_aggregated_list(data_7_day, 30, 60)
+    half_window = 30 * 5
+    step = half_window * 2
+    binarray = class_aggregator.basic_aggregated_list(
+        data=data_7_tilt,
+        halfwindowseconds=half_window,
+        stepseconds=step)
+
     utctimes = []
     data = []
     temperature = []
@@ -177,24 +198,24 @@ if __name__ == "__main__":
     # STA / LTA plots
     print(f'*** STA/LTA')
     plotter_stalta.wrapper(
-        utctimeobjects=utcobjects_1_day,
-        data=tilt_1_day,
+        utctimeobjects=data_1_utcobjects,
+        data=data_1_tilt,
         sta_window_seconds=2,
-        lta_window_seconds=10,
+        lta_window_seconds=30,
         inkcolour="green",
         filename='stalta_hi.png'
     )
     plotter_stalta.wrapper(
-        utctimeobjects=utcobjects_1_day,
-        data=tilt_1_day,
+        utctimeobjects=data_1_utcobjects,
+        data=data_1_tilt,
         sta_window_seconds=5,
         lta_window_seconds=30,
         inkcolour="black",
         filename='stalta_med.png'
     )
     plotter_stalta.wrapper(
-        utctimeobjects=utcobjects_1_day,
-        data=tilt_1_day,
+        utctimeobjects=data_1_utcobjects,
+        data=data_1_tilt,
         sta_window_seconds=10,
         lta_window_seconds=60,
         inkcolour="brown",

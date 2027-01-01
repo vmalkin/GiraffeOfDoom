@@ -1,7 +1,4 @@
 import numpy as np
-from scipy.stats import kurtosis, skew
-from scipy.signal import welch, butter, sosfiltfilt, detrend
-import constants as k
 from math import floor
 from datetime import datetime, timezone
 
@@ -33,10 +30,6 @@ class Aggregator:
         tim = datetime.fromtimestamp(psx, tz=timezone.utc)
         return tim
 
-    def third_central_moment(self, dataset):
-        m3 = np.mean((dataset - np.mean(dataset)) ** 3)
-        return m3
-
     def get_stddev(self, dataset):
         sd = np.std(dataset)
         return sd
@@ -52,22 +45,6 @@ class Aggregator:
     def get_rms(self, dataset):
         rms = np.sqrt(np.mean(np.square(dataset)))
         return rms
-
-    def get_skew_parsons(self, dataset):
-        # Pearson's second coefficient of skewness
-        mn = np.mean(dataset)
-        md = np.median(dataset)
-        sd = np.std(dataset)
-        if sd != 0:
-            skewness = (mn - md) / sd
-        else:
-            skewness = 0
-        return skewness
-
-    def get_skew_3rdCM(self, dataset):
-        # Skew using 3rd central moment
-        skewness = skew(dataset, bias=False)
-        return skewness
 
 
 # a wee helper function to use the above class to decimate data and return it
